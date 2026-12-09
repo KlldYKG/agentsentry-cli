@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentsentry.invalid/schemas/finding.schema.json",
+  "title": "AgentSentry Finding (schema_version 1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rule_id",
+    "category",
+    "tool",
+    "severity",
+    "message",
+    "path",
+    "line",
+    "column",
+    "evidence",
+    "remediation",
+    "fingerprint"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "rule_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "minLength": 1
+    },
+    "category": { "enum": ["secret", "ai_config"] },
+    "tool": { "enum": ["claude_code", "codex", "cursor", "mcp", "generic"] },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "message": { "type": "string", "minLength": 1 },
+    "path": {
+      "type": "string",
+      "description": "Relative POSIX-style path within the scanned root; schema-level check excludes absolute paths, backslashes and '..' segments (the Python model additionally rejects drive letters and empty segments).",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$"
+    },
+    "line": { "type": "integer", "minimum": 1 },
+    "column": { "type": "integer", "minimum": 1 },
+    "evidence": { "type": "string", "description": "Redacted by default (<redacted>); must never contain raw secret material." },
+    "remediation": { "type": "string", "minLength": 1 },
+    "fingerprint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier built from rule_id + relative path + normalized location; must not contain raw secret values."
+    },
+    "references": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^https?://" }
+    }
+  }
+}

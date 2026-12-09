@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentsentry.invalid/schemas/result.schema.json",
+  "title": "AgentSentry ScanResult (schema_version 1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "findings",
+    "warnings",
+    "metrics",
+    "scanned_files",
+    "skipped_files"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "finding.schema.json" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Scan statistics (counts, durations, per-tool totals). Free-form keys; values must be JSON-serializable and contain no raw secret material.",
+      "additionalProperties": { "type": ["string", "number", "boolean", "null", "array", "object"] }
+    },
+    "scanned_files": { "type": "integer", "minimum": 0 },
+    "skipped_files": { "type": "integer", "minimum": 0 }
+  }
+}

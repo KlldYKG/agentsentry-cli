@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentsentry-cli"
+version = "0.1.0.dev0"
+description = "Local security auditor for AI coding tool configs (Claude Code, Codex, Cursor, MCP) and suspected secrets. Offline, report-only."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# authors 字段按 Q1 决议省略（PENDING_OWNER），不使用虚构姓名；最迟阶段 10 发布准备前补充
+keywords = ["security", "secrets", "mcp", "claude-code", "codex", "cursor", "scanner"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "PyYAML>=6.0",
+    "pathspec>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-socket>=0.7",
+    "ruff>=0.6",
+    "build>=1.2",
+    "twine>=5.0",
+    "jsonschema>=4.20",
+]
+
+[project.scripts]
+# 唯一 CLI 命令名（Q2 冻结）：不提供 agentsentry 别名
+agentsentry-cli = "agentsentry.cli:main"
+
+[project.urls]
+# GITHUB_OWNER 为 PENDING_OWNER（Q3），URL 在阶段 07 前补充，避免虚构仓库地址
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agentsentry = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--disable-socket --allow-unix-socket"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# 阶段 01 保持最小集合；阶段 03 起如需扩充在此修订并记录 ADR
+select = ["E4", "E7", "E9", "F", "I"]
