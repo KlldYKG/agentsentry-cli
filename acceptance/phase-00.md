@@ -70,7 +70,13 @@ git add -A && git commit -m "docs: define v0.1 requirements" → exit 0（见本
 
 ## 七、本阶段 commit hash
 
-见仓库 `git log`（提交信息 `docs: define v0.1 requirements`；hash 由执行环境程序化读取，未手写）。
+程序化读取（`git rev-parse HEAD`，2026-12-09）：
+
+```text
+7221f3607c59824c04fb1504258ae234b9993443
+```
+
+提交信息 `docs: define v0.1 requirements`，6 个文件，工作区干净（`git status --short` 为空）。注意：初始分支名为 `master`（git 默认），是否改为 `main` 待阶段 01 建 GitHub 仓库时统一决定。
 
 ## 八、下一阶段所需输入
 
