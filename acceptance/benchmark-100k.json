@@ -1,0 +1,30 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.14",
+  "target_files": 100000,
+  "dir_count": 100,
+  "runs": [
+    {
+      "run": 1,
+      "seconds": 401.41,
+      "files_per_second": 249,
+      "scanned_files": 100000,
+      "peak_python_alloc_mb": 62.5
+    },
+    {
+      "run": 2,
+      "seconds": 55.35,
+      "files_per_second": 1806,
+      "scanned_files": 100000,
+      "peak_python_alloc_mb": 62.5
+    },
+    {
+      "run": 3,
+      "seconds": 55.81,
+      "files_per_second": 1791,
+      "scanned_files": 100000,
+      "peak_python_alloc_mb": 62.5
+    }
+  ],
+  "build_seconds": 112.37
+}

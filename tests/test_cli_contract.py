@@ -1,20 +1,25 @@
-"""CLI contract tests (stage 01 skeleton).
+"""CLI contract tests (updated for the stage-03 real engine).
 
 Frozen invariants:
 - ``agentsentry-cli --help`` exits 0;
-- ``scan`` before the engine exists exits 2 with an explicit not-implemented
-  message and never exit 0 (a missing engine must not masquerade as "safe");
-- unknown flags/commands exit 2 (argparse usage error).
+- ``scan`` on a non-existent path exits 2; on a real (empty) directory exits 0;
+- ``--format sarif`` still exits 2 honestly until stage 06;
+- unknown flags/commands exit 2 (argparse usage error);
+- ``explain`` exits 2 without fabricated explanations until stages 04/05;
+- JSON scan output conforms to schemas/result.schema.json.
 All tests run under pytest-socket (--disable-socket in pyproject addopts).
 """
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from agentsentry.cli import EXIT_ERROR, main
 
-UNKNOWN_FLAG_MESSAGE = "扫描引擎尚未实现"
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class TestHelp:
@@ -48,43 +53,16 @@ class TestHelp:
         assert "agentsentry-cli" in capsys.readouterr().out
 
 
-class TestExplainSkeleton:
-    def test_explain_exits_2_without_registry(self, capsys):
-        assert main(["explain", "CLAUDE_BYPASS_PERMISSIONS_MODE"]) == EXIT_ERROR
-        err = capsys.readouterr().err
-        assert "尚未实现" in err
-        assert "CLAUDE_BYPASS_PERMISSIONS_MODE" in err
-        # 不得输出虚构解释：stdout 必须为空
-        assert capsys.readouterr().out == ""
+class TestScanContract:
+    def test_scan_nonexistent_dir_exits_2(self, capsys, tmp_path):
+        assert main(["scan", str(tmp_path / "does-not-exist")]) == EXIT_ERROR
+        assert "not a directory" in capsys.readouterr().err
 
-    def test_explain_any_rule_id_exits_2(self, capsys):
-        assert main(["explain", "DOES_NOT_EXIST"]) == EXIT_ERROR
-        assert "尚未实现" in capsys.readouterr().err
+    def test_scan_empty_dir_exits_0(self, tmp_path):
+        assert main(["scan", str(tmp_path)]) == 0
 
-    def test_explain_requires_rule_id(self):
-        with pytest.raises(SystemExit) as excinfo:
-            main(["explain"])
-        assert excinfo.value.code == EXIT_ERROR
-
-
-class TestScanSkeleton:
-    def test_scan_exits_2_with_not_implemented(self, capsys):
-        assert main(["scan", "some/dir"]) == EXIT_ERROR
-        err = capsys.readouterr().err
-        assert UNKNOWN_FLAG_MESSAGE in err
-        # 退出码 2 必须明确"不代表安全"
-        assert "不代表扫描结果安全" in err
-
-    def test_scan_default_path_exits_2(self, capsys):
-        assert main(["scan"]) == EXIT_ERROR
-        assert UNKNOWN_FLAG_MESSAGE in capsys.readouterr().err
-
-    @pytest.mark.parametrize("fmt", ["terminal", "json"])
-    def test_scan_implemented_formats_still_exit_2(self, fmt, capsys):
-        assert main(["scan", "--format", fmt]) == EXIT_ERROR
-
-    def test_scan_sarif_exits_2(self, capsys):
-        assert main(["scan", "--format", "sarif"]) == EXIT_ERROR
+    def test_scan_sarif_exits_2(self, capsys, tmp_path):
+        assert main(["scan", str(tmp_path), "--format", "sarif"]) == EXIT_ERROR
         assert "尚未实现" in capsys.readouterr().err
 
     def test_unknown_flag_is_usage_error(self):
@@ -102,14 +80,43 @@ class TestScanSkeleton:
             main(["scan", "--fail-on", "ultra"])
 
     def test_max_file_bytes_default_is_1048576(self, capsys):
-        # 通过 --help 输出核对默认值，保证契约文档与实现一致
         with pytest.raises(SystemExit) as excinfo:
             main(["scan", "--help"])
         assert excinfo.value.code == 0
         assert "1048576" in capsys.readouterr().out
 
+    def test_json_output_validates_against_result_schema(self, tmp_path, schema_resolver):
+        import jsonschema
+
+        scan_dir = tmp_path / "empty"
+        scan_dir.mkdir()
+        out = tmp_path / "out.json"
+        assert main(["scan", str(scan_dir), "--format", "json", "--output", str(out)]) == 0
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        result_schema = json.loads((REPO_ROOT / "schemas" / "result.schema.json").read_text("utf-8"))
+        jsonschema.validate(payload, result_schema, resolver=schema_resolver)
+
+
+class TestExplainSkeleton:
+    def test_explain_exits_2_without_data(self, capsys):
+        assert main(["explain", "CLAUDE_BYPASS_PERMISSIONS_MODE"]) == EXIT_ERROR
+        err = capsys.readouterr().err
+        assert "尚未填充" in err
+        assert "CLAUDE_BYPASS_PERMISSIONS_MODE" in err
+        # 不得输出虚构解释：stdout 必须为空
+        assert capsys.readouterr().out == ""
+
+    def test_explain_any_rule_id_exits_2(self, capsys):
+        assert main(["explain", "DOES_NOT_EXIST"]) == EXIT_ERROR
+        assert "尚未填充" in capsys.readouterr().err
+
+    def test_explain_requires_rule_id(self):
+        with pytest.raises(SystemExit) as excinfo:
+            main(["explain"])
+        assert excinfo.value.code == EXIT_ERROR
+
 
 class TestNoNetwork:
-    def test_scan_runs_without_sockets(self):
+    def test_scan_runs_without_sockets(self, tmp_path):
         # pyproject addopts 已全局 --disable-socket；本测试若意外联网会失败
-        assert main(["scan", "."]) == EXIT_ERROR
+        assert main(["scan", str(tmp_path)]) == 0

@@ -63,8 +63,13 @@ def _validate_relative_posix_path(path: str) -> None:
 @dataclass(frozen=True)
 class Finding:
     """One detected issue. Evidence is redacted by default and must never
-    carry raw secret material. Fingerprint is built from rule_id + relative
-    path + normalized location only."""
+    carry raw secret material.
+
+    fingerprint: detectors may leave it empty; the engine computes it from
+    rule_id + relative path + normalized location (contracts.md §4) before
+    any report is produced. The JSON Schema still requires a non-empty
+    fingerprint in final reports, enforced by cross-validation tests.
+    """
 
     rule_id: str
     category: str
@@ -72,7 +77,7 @@ class Finding:
     message: str
     path: str
     remediation: str
-    fingerprint: str
+    fingerprint: str = ""
     tool: str = "generic"
     line: int = 1
     column: int = 1
@@ -115,8 +120,8 @@ class Finding:
             raise ModelValidationError("evidence must be a non-empty string")
         if not self.remediation:
             raise ModelValidationError("remediation must be a non-empty string")
-        if not self.fingerprint:
-            raise ModelValidationError("fingerprint must be a non-empty string")
+        # fingerprint may be empty pre-engine (filled by scanner per contracts
+        # §4); the result schema enforces non-empty fingerprints in reports.
         for ref in self.references:
             if not (ref.startswith("http://") or ref.startswith("https://")):
                 raise ModelValidationError(

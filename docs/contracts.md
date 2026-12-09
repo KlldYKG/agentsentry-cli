@@ -112,3 +112,35 @@ agentsentry-cli --version
 ## 9. 离线与隐私红线（贯穿所有阶段）
 
 扫描路径上禁止任何网络调用（pytest-socket 全测试强制）；不读取 `.git/`；不跟随符号链接；不扫描 git 历史；报告/日志/异常/基线默认脱敏；不自动修复。
+
+## 10. 引擎行为（阶段 03 补充冻结）
+
+### 10.1 遍历规则
+
+- 跳过 `.git/` 目录（不读取、不进入）；不跟随任何符号链接（文件符号链接跳过并告警，目录符号链接剪枝）；
+- 遵守扫描根 `.gitignore` 的一般排除（pathspec GitIgnoreSpec），**但已知 AI 配置路径始终可扫描**——`.claude/`、`.cursor/`、`.codex/` 目录、`.mcp.json`/`mcp.json` 文件、`.env*` 文件。理由：这些本地 AI 风险文件正是审计目标，即使项目把它们加入 .gitignore（常见做法）也必须能扫到；
+- `.agentsentry.toml` 的 `ignore_paths`（gitignore 风格）无条件生效；`ignore_rules` 按规则 ID 抑制发现，抑制计数进入 metrics（可审计，不悄悄吞结果）；
+- 超过 `--max-file-bytes`（配置键 `max_file_bytes` 同义，CLI 显式传参优先）、二进制（前 8KB 含 NUL）、不可读文件跳过并产生 warning；单文件失败不中止扫描；
+- 文本 UTF-8 容错解码（无效字节替换为 U+FFFD 并告警）；
+- 遍历顺序排序（deterministic），结果按 path/rule_id/fingerprint 稳定排序。
+
+### 10.2 检测器隔离与 fingerprint
+
+- 检测器异常被引擎隔离为 warning，被隔离文件不计为"安全通过"；
+- 每检测器超时默认 **10 秒**（`DETECTOR_TIMEOUT_SECONDS`），通过工作线程实现；挂起的检测器线程被弃置、不阻塞扫描完成——**已知限制**：被弃置线程在进程存活期内继续占用，进程级硬杀隔离推迟到确有需要时设计（记录为设计取舍，非创新宣称）；
+- **fingerprint 由引擎统一计算**（§4 公式：`sha256(rule_id|path|L行:C列[#序号])[:32]`），检测器无需提供；同文件同规则同位置的多个发现按检测顺序以 `#序号` 区分。
+
+### 10.3 基线格式（冻结）
+
+```json
+{"schema_version": "1.0", "entries": [{"fingerprint": "...", "rule_id": "...", "path": "..."}]}
+```
+
+- entries 按 fingerprint 排序；不含原始秘密值；无时间戳（保证文件确定性）；
+- 损坏或 schema_version 不兼容 → 退出码 2；
+- `--update-baseline` 语义：当前全部发现写入新基线，本次扫描视为"已知状态"（exit 0）；首次创建允许 `--baseline` 指向不存在的文件；
+- 抑制按 fingerprint 精确匹配；新增发现必然显示；旧发现消失不产生错误。
+
+### 10.4 阶段 03 输出形态声明
+
+`--format json` 当前为**最小 ScanResult 转储**（供测试），阶段 06 以正式 JSON 报告器替换；terminal 输出为极简摘要，正式终端报告器属阶段 06；`--format sarif` 在阶段 06 前诚实退出 2。
