@@ -28,6 +28,11 @@
       "additionalProperties": { "type": ["string", "number", "boolean", "null", "array", "object"] }
     },
     "scanned_files": { "type": "integer", "minimum": 0 },
-    "skipped_files": { "type": "integer", "minimum": 0 }
+    "skipped_files": { "type": "integer", "minimum": 0 },
+    "rule_metadata": {
+      "type": "array",
+      "description": "Optional per-rule evidence metadata (P0-1); see rule-metadata.schema.json.",
+      "items": { "$ref": "rule-metadata.schema.json" }
+    }
   }
 }

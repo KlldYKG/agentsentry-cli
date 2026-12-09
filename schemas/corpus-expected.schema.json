@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentsentry.invalid/schemas/corpus-expected.schema.json",
+  "title": "AgentSentry corpus expected.yaml (draft, stage 01 — implemented stage 02)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "kind"],
+  "properties": {
+    "case_id": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["positive", "negative"] },
+    "description": { "type": "string" },
+    "required": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/expected_finding" }
+    },
+    "allowed": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/expected_finding" }
+    },
+    "forbidden": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+    }
+  },
+  "$defs": {
+    "expected_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "path"],
+      "properties": {
+        "rule_id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "path": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "positive" } } },
+      "then": { "required": ["required"], "properties": { "required": { "minItems": 1 } } }
+    }
+  ]
+}

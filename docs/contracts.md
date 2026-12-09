@@ -47,11 +47,28 @@ normalized_location = f"L{line}:C{column}"；行内多处命中按命中序号�
 - **稳定性**：只要问题本身未变（规则、路径、位置），fingerprint 跨运行稳定；基线按 fingerprint 精确匹配抑制，新增问题必须显示；
 - 基线文件只保存 fingerprint 清单与元数据（规则、路径），损坏或 schema 不兼容时退出码 2（阶段 03 落实）。
 
-## 5. 严重度与 fail-on 阈值
+## 5. 严重度、证据状态与 fail-on 阈值
 
 - fail-on 取值：`none` / `low` / `medium` / `high` / `critical`；默认 **`high`**；
-- 语义：存在**严重度 ≥ 所选阈值**的发现时退出码 1；`none` 表示任何发现都触发（即只报告不拦截时用 `none` 之外的最高容忍档，或显式 `none`）；
-- 精确定义：设阈值 T，若 T=none 则 findings 非空即触发；否则触发条件为 ∃ finding，severity_rank(finding) ≥ severity_rank(T)，其中 rank: info=0 < low=1 < medium=2 < high=3 < critical=4。
+- **严重度与证据状态解耦但受上限约束**（P0-1，模型与 Schema 双重强制）：
+
+| verification_status | 语义 | 严重度上限 |
+|---|---|---|
+| VERIFIED | 官方资料直接支持该字段语义和风险判断 | 不限（须给 severity_rationale） |
+| CONSERVATIVE_ASSUMPTION | 基于官方安全原则的保守提示 | **medium** |
+| UNVERIFIED | 字段或语义尚未核实，仅低置信提示 | **info/low** |
+| NOT_APPLICABLE | 不依赖客户端官方语义（如密钥格式规则） | 不限（须给 severity_rationale） |
+
+- **CI 阻断策略（P0-1 冻结，`agentsentry/failon.py` 强制）**：
+  - `UNVERIFIED` 发现：无论 fail-on 如何设置，**永不触发阈值失败**；
+  - `CONSERVATIVE_ASSUMPTION` 发现：**默认不阻断**（保守默认）；阶段 03 提供显式 opt-in 开关（`--include-conservative`）后可由用户选择纳入；
+  - `VERIFIED` / `NOT_APPLICABLE` 发现：按 fail-on 阈值正常参与阻断。
+- 精确定义（可阻断发现集合 B = 排除 UNVERIFIED 与（默认）CONSERVATIVE_ASSUMPTION 后的发现）：若 T=none 则 B 非空即触发退出码 1；否则触发条件为 ∃ finding ∈ B，severity_rank(finding) ≥ severity_rank(T)，rank: info=0 < low=1 < medium=2 < high=3 < critical=4；
+- 任何 finding 的 rule_id 必须在注册表中登记证据状态；缺失即运行错误（退出码 2），不得静默按可阻断或安全处理。
+
+## 5a. 规则证据元数据（P0-1，版本化 v1.0）
+
+结构以 `schemas/rule-metadata.schema.json` 与 `agentsentry.models.RuleMetadata` 为准（交叉校验测试强制一致）。字段：`rule_id`、`verification_status`、`severity`、`severity_rationale`（风险等级理由，独立于证据状态，不得以"官方文档存在"替代）、`source_url`、`verified_at`（ISO 日期或 `unknown`）、`applicable_tools`、`applicable_versions`（空列表=unknown，必须附 notes 说明，不得猜测）、`notes`。VERIFIED/CONSERVATIVE_ASSUMPTION 必须给出官方 http(s) 来源与核实日期。
 
 ## 6. CLI 契约（命令名 agentsentry-cli，Q2 冻结）
 
@@ -64,12 +81,15 @@ agentsentry-cli scan [PATH] --update-baseline
 agentsentry-cli scan [PATH] --fail-on none|low|medium|high|critical
 agentsentry-cli scan [PATH] --max-file-bytes N            # 默认 1048576
 agentsentry-cli scan [PATH] --list-rules                  # 只读辅助命令
+agentsentry-cli explain RULE_ID                           # P0-1：规则的证据/风险/版本/负样本边界/修复建议
 agentsentry-cli --version
 ```
 
 - PATH 缺省为当前目录；只接受一个位置参数（扫描个人目录被 Non-goals 禁止，用户须显式指定）；
 - `--format` 默认 `terminal`；`--output` 写文件时 stdout 不得混入非报告内容（阶段 06 落实）；
-- `--update-baseline` 必须与 `--baseline` 同用（阶段 03 校验，违反退出码 2）。
+- `--update-baseline` 必须与 `--baseline` 同用（阶段 03 校验，违反退出码 2）；
+- `explain RULE_ID`：注册表未就绪时退出码 2 并明确提示，**不得输出虚构规则解释**；实现后输出风险、官方证据（来源/日期/状态）、适用版本、负样本边界与修复建议；
+- JSON 报告携带可选 `rule_metadata` 数组（P0-1）；SARIF 中证据元数据放入 `properties` 扩展字段，不破坏 SARIF 2.1.0 标准字段（阶段 06 落实）。
 
 ### 退出码（冻结）
 

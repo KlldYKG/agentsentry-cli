@@ -48,6 +48,25 @@ class TestHelp:
         assert "agentsentry-cli" in capsys.readouterr().out
 
 
+class TestExplainSkeleton:
+    def test_explain_exits_2_without_registry(self, capsys):
+        assert main(["explain", "CLAUDE_BYPASS_PERMISSIONS_MODE"]) == EXIT_ERROR
+        err = capsys.readouterr().err
+        assert "尚未实现" in err
+        assert "CLAUDE_BYPASS_PERMISSIONS_MODE" in err
+        # 不得输出虚构解释：stdout 必须为空
+        assert capsys.readouterr().out == ""
+
+    def test_explain_any_rule_id_exits_2(self, capsys):
+        assert main(["explain", "DOES_NOT_EXIST"]) == EXIT_ERROR
+        assert "尚未实现" in capsys.readouterr().err
+
+    def test_explain_requires_rule_id(self):
+        with pytest.raises(SystemExit) as excinfo:
+            main(["explain"])
+        assert excinfo.value.code == EXIT_ERROR
+
+
 class TestScanSkeleton:
     def test_scan_exits_2_with_not_implemented(self, capsys):
         assert main(["scan", "some/dir"]) == EXIT_ERROR

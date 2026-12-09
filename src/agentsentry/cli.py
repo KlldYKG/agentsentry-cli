@@ -74,12 +74,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="list registered detector rules and exit (read-only helper)",
     )
 
+    explain = subparsers.add_parser(
+        "explain",
+        help="show a rule's risk, official evidence, applicable versions, "
+        "negative-sample boundaries and remediation (P0-1)",
+    )
+    explain.add_argument("rule_id", help="rule identifier, e.g. CLAUDE_BYPASS_PERMISSIONS_MODE")
+
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "explain":
+        # P0-1：explain 契约已冻结，但规则注册表（阶段 03/04/05）尚未实现。
+        # 宁可诚实报错，也不输出虚构的规则解释。
+        print(
+            "agentsentry-cli: 规则注册表尚未实现（阶段 03 建立注册表，"
+            "阶段 04/05 随规则实现提供解释数据）。无法解释规则 "
+            f"{args.rule_id}，本次未输出任何规则内容。",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
 
     if args.command == "scan":
         if args.format == "sarif":

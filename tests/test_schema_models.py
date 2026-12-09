@@ -14,11 +14,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 FINDING_SCHEMA = json.loads((REPO_ROOT / "schemas" / "finding.schema.json").read_text("utf-8"))
 RESULT_SCHEMA = json.loads((REPO_ROOT / "schemas" / "result.schema.json").read_text("utf-8"))
 
-SCHEMA_DIR = REPO_ROOT / "schemas"
-
-# 让 $ref 解析在 schemas/ 目录内进行
-_FINDER = jsonschema.RefResolver(base_uri=SCHEMA_DIR.as_uri(), referrer=FINDING_SCHEMA)
-
 
 def _valid_finding_dict() -> dict:
     return {
@@ -111,7 +106,7 @@ class TestFindingNegative:
 
 
 class TestScanResult:
-    def test_valid_result_passes_schema_and_roundtrips(self):
+    def test_valid_result_passes_schema_and_roundtrips(self, schema_resolver):
         finding = Finding.from_dict(_valid_finding_dict())
         result = ScanResult(
             findings=(finding,),
@@ -121,14 +116,14 @@ class TestScanResult:
             skipped_files=2,
         )
         data = result.to_dict()
-        jsonschema.validate(data, RESULT_SCHEMA, resolver=_FINDER)
+        jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
         restored = ScanResult.from_dict(data)
         assert restored.scanned_files == 10
         assert restored.findings[0].rule_id == "SECRETS_GITHUB_TOKEN"
 
-    def test_empty_result_is_valid(self):
+    def test_empty_result_is_valid(self, schema_resolver):
         result = ScanResult()
-        jsonschema.validate(result.to_dict(), RESULT_SCHEMA, resolver=_FINDER)
+        jsonschema.validate(result.to_dict(), RESULT_SCHEMA, resolver=schema_resolver)
 
     @pytest.mark.parametrize(
         "mutation",
@@ -140,13 +135,13 @@ class TestScanResult:
             lambda d: d.update(findings=[{"not": "a finding"}]),
         ],
     )
-    def test_invalid_result_rejected(self, mutation):
+    def test_invalid_result_rejected(self, mutation, schema_resolver):
         data = ScanResult(
             findings=(Finding.from_dict(_valid_finding_dict()),)
         ).to_dict()
         mutation(data)
         with pytest.raises((jsonschema.ValidationError, ModelValidationError)):
-            jsonschema.validate(data, RESULT_SCHEMA, resolver=_FINDER)
+            jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
             ScanResult.from_dict(data)
 
     def test_result_rejects_non_finding_entries(self):

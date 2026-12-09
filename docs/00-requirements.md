@@ -32,11 +32,18 @@ AgentSentry 是一个**完全本地运行的 Python 命令行安全审计器**�
 
 | 能力 | v0.1 验收目标 |
 |---|---|
-| 本地 CLI | Python 3.11+；扫描指定目录；0/1/2 退出码语义明确 |
+| 本地 CLI | Python 3.11+；扫描指定目录；0/1/2 退出码语义明确；`explain RULE_ID` 查看规则证据与修复建议 |
 | 密钥检测 | ≥20 条高置信规则 + 受限的高熵兜底；合成语料检出率 ≥90%，负样本误报率 ≤5% |
 | AI 配置审计 | Claude Code、Codex、Cursor、通用 MCP 四类；每类 ≥6 条经官方资料核实或明确标注保守假设的规则；预埋问题 100% 检出 |
 | 基线与忽略 | `.agentsentry.toml` 忽略规则；基线只抑制相同 fingerprint 的旧问题 |
 | 报告与发布 | 终端、JSON、SARIF 2.1.0 三种报告一致；GitHub Action；GitHub 公开仓库、v0.1.0 Release、PyPI 包、双语文档 |
+
+### 4.1 差异化契约增强（所有者已批准，2026-12-09，详见 docs/differentiation.md）
+
+以下两项为 **P0 级、纳入 v0.1 验收基线**（与上表同等约束力）：
+
+- **P0-1 规则证据链产品化**：每条 AI 配置规则带版本化证据元数据（source_url/verified_at/verification_status/applicable_tools/applicable_versions/severity_rationale）；UNVERIFIED 规则仅 info/low 且永不阻断 CI；CONSERVATIVE_ASSUMPTION 最高 medium 且默认不阻断；JSON/SARIF 能表达元数据（SARIF 经 properties 扩展）。
+- **P0-2 公开逐规则质量档案**：每规则 ≥1 正 + ≥1 负样本；指标支持逐规则覆盖/漏报/误报/样本路径；质量报告含 corpus_version、scanner_version、command 与机器可读原始结果；CI 在缺样本或指标退化时失败。
 
 ## 5. 退出码草案（契约冻结在阶段 01 `docs/contracts.md`）
 

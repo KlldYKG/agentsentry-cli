@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentsentry.invalid/schemas/rule-metadata.schema.json",
+  "title": "AgentSentry RuleMetadata (schema_version 1.0) — P0-1 evidence chain",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "verification_status",
+    "severity",
+    "severity_rationale",
+    "source_url",
+    "verified_at",
+    "applicable_tools",
+    "applicable_versions"
+  ],
+  "properties": {
+    "rule_id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "minLength": 1 },
+    "verification_status": {
+      "enum": ["VERIFIED", "CONSERVATIVE_ASSUMPTION", "UNVERIFIED", "NOT_APPLICABLE"]
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "severity_rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Risk-level justification, independent from evidence status; must not be replaced by 'official docs exist'."
+    },
+    "source_url": {
+      "type": "string",
+      "description": "Official source URL; required for VERIFIED and CONSERVATIVE_ASSUMPTION, may be empty for UNVERIFIED (pending recheck) and NOT_APPLICABLE."
+    },
+    "verified_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$|^unknown$",
+      "description": "ISO date of verification or 'unknown'."
+    },
+    "applicable_tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["claude_code", "codex", "cursor", "mcp", "generic", "*"] }
+    },
+    "applicable_versions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Empty list means version range unknown; a note must explain why (no guessing)."
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "verification_status": { "const": "VERIFIED" } } },
+      "then": {
+        "properties": { "source_url": { "pattern": "^https?://.+" } },
+        "required": ["source_url"]
+      }
+    },
+    {
+      "if": { "properties": { "verification_status": { "const": "CONSERVATIVE_ASSUMPTION" } } },
+      "then": {
+        "properties": {
+          "source_url": { "pattern": "^https?://.+" },
+          "severity": { "enum": ["info", "low", "medium"] }
+        },
+        "required": ["source_url"]
+      }
+    },
+    {
+      "if": { "properties": { "verification_status": { "const": "UNVERIFIED" } } },
+      "then": {
+        "properties": { "severity": { "enum": ["info", "low"] } }
+      }
+    },
+    {
+      "if": {
+        "required": ["applicable_versions"],
+        "properties": { "applicable_versions": { "type": "array", "maxItems": 0 } }
+      },
+      "then": { "required": ["notes"] }
+    }
+  ]
+}
