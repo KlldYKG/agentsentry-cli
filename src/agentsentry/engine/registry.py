@@ -68,6 +68,10 @@ class Registry:
     def detectors(self) -> tuple[DetectorSpec, ...]:
         return tuple(self._specs)
 
+    def get(self, rule_id: str) -> DetectorSpec | None:
+        """Return the spec for rule_id, or None when unregistered."""
+        return self._by_rule.get(rule_id)
+
     def status_by_rule(self) -> dict[str, str]:
         return {spec.rule_id: spec.verification_status for spec in self._specs}
 

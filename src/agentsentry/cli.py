@@ -1,10 +1,8 @@
 """CLI entry point for the ``agentsentry-cli`` command (Q2 frozen name).
 
-Stage 03: ``scan`` runs the real engine (traversal + registered detectors +
-ignore/baseline). The JSON output is the minimal ScanResult dump for testing
-and will be replaced by the full reporter set in stage 06; ``sarif`` remains
-an honest exit-2 until stage 06. ``explain`` reports the registry is not yet
-populated with explanation data (stages 04/05).
+Stage 06: full reporter set (terminal / JSON / SARIF 2.1.0) + explain.
+The three reports represent the same findings set; SARIF extension
+metadata lives in ``properties`` only; ``--output`` keeps stdout clean.
 """
 
 from __future__ import annotations
@@ -24,6 +22,9 @@ from agentsentry.engine.scanner import scan
 from agentsentry.engine.traversal import load_gitignore
 from agentsentry.failon import evaluate_exit_code
 from agentsentry.models import ModelValidationError
+from agentsentry.reports import render_sarif, render_terminal
+from agentsentry.reports.explain import cmd_explain
+from agentsentry.reports.metadata import build_rule_metadata
 
 EXIT_OK = 0
 EXIT_THRESHOLD = 1
@@ -54,8 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--format",
         choices=FORMATS,
         default="terminal",
-        help="report format (default: terminal; JSON is a stage-03 minimal dump, "
-        "final reporters arrive in stage 06)",
+        help="report format: terminal / json / sarif (default: %(default)s)",
     )
     scan.add_argument("--output", help="write the report to a file instead of stdout")
     scan.add_argument(
@@ -105,13 +105,6 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     if args.update_baseline and not args.baseline:
         print(
             "agentsentry-cli: --update-baseline requires --baseline <FILE>",
-            file=sys.stderr,
-        )
-        return EXIT_ERROR
-    if args.format == "sarif":
-        # SARIF 报告器尚未实现（阶段 06）；诚实拒绝，不产出空/非法报告。
-        print(
-            "agentsentry-cli: SARIF 报告器尚未实现（阶段 06 提供）。",
             file=sys.stderr,
         )
         return EXIT_ERROR
@@ -174,35 +167,44 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         metrics={**result.metrics, "baseline_suppressed": suppressed},
         scanned_files=result.scanned_files,
         skipped_files=result.skipped_files,
-        rule_metadata=result.rule_metadata,
+        rule_metadata=build_rule_metadata(default_registry.detectors()),
     )
 
     payload = result.to_dict()
     if args.output:
-        Path(args.output).write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        output_path = Path(args.output)
+        if args.format == "sarif":
+            content = json.dumps(
+                render_sarif(payload, result.rule_metadata, __version__),
+                ensure_ascii=False,
+                indent=2,
+            ) + "\n"
+        elif args.format == "json":
+            content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        else:
+            import io
+
+            buffer = io.StringIO()
+            render_terminal(payload, str(root), __version__, file=buffer)
+            content = buffer.getvalue()
+        output_path.write_text(content, encoding="utf-8")
+        # --output 时 stdout 保持干净（契约 §6），提示走 stderr
+        print(f"report written: {output_path}", file=sys.stderr)
+        if args.format == "json":
+            print("    (payload schema: schemas/result.schema.json)", file=sys.stderr)
+    elif args.format == "json":
+        json.dump(payload, sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write("\n")
+    elif args.format == "sarif":
+        json.dump(
+            render_sarif(payload, result.rule_metadata, __version__),
+            sys.stdout,
+            ensure_ascii=False,
+            indent=2,
         )
-    if args.format == "json":
-        if not args.output:
-            json.dump(payload, sys.stdout, ensure_ascii=False, indent=2)
-            sys.stdout.write("\n")
-    else:  # terminal (stage 06 will replace this minimal reporter)
-        metrics = result.metrics
-        print(
-            "AgentSentry scan summary (minimal stage-03 reporter; "
-            "full terminal reporter arrives in stage 06)"
-        )
-        print(f"  root: {root}")
-        print(f"  scanned files: {result.scanned_files}, skipped: {result.skipped_files}")
-        print(
-            f"  findings: {len(result.findings)}"
-            + (f" (baseline-suppressed: {suppressed})" if suppressed else "")
-        )
-        if metrics.get("suppressed_by_ignore_rules"):
-            print(f"  ignored rules: {metrics['suppressed_by_ignore_rules']}")
-        print(f"  warnings: {len(result.warnings)}")
-        for warning in result.warnings:
-            print(f"    - {warning}")
+        sys.stdout.write("\n")
+    else:  # terminal
+        render_terminal(payload, str(root), __version__)
 
     try:
         return evaluate_exit_code(
@@ -224,14 +226,7 @@ def _cmd_list_rules() -> int:
 
 
 def _cmd_explain(args: argparse.Namespace) -> int:
-    # P0-1：explain 契约已冻结，但规则注册表（阶段 04/05）尚未填充解释数据。
-    # 宁可诚实报错，也不输出虚构的规则解释。
-    print(
-        "agentsentry-cli: 规则解释数据尚未填充（阶段 04/05 随规则实现提供）。"
-        f"无法解释规则 {args.rule_id}，本次未输出任何规则内容。",
-        file=sys.stderr,
-    )
-    return EXIT_ERROR
+    return cmd_explain(args)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

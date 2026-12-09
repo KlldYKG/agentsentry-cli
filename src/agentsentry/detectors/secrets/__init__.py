@@ -334,7 +334,9 @@ def evidence_table() -> list[dict]:
     ]
     rows.append({
         "rule_id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
-        "source_url": "docs/rule-plan.md（受限高熵兜底设计，CONSERVATIVE_ASSUMPTION）",
+        # 阶段 06 修正：CONSERVATIVE_ASSUMPTION 必须锚定官方安全原则；
+        # 兜底启发式的原则依据 = MITRE CWE-798（硬编码凭据），设计细节在 rule-plan §1
+        "source_url": "https://cwe.mitre.org/data/definitions/798.html",
         "verified_at": "2026-12-09",
         "version": RULE_VERSION,
     })

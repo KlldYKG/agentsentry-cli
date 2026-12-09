@@ -154,14 +154,15 @@ class TestScanCliDetails:
                 rule_id="RULE_UNVERIFIED",
                 category="secret",
                 tool="generic",
-                # even critical: UNVERIFIED never blocks
-                severity="critical",
+                # UNVERIFIED 规则的合法严重度上限为 low（上限矩阵强制）；
+                # 该测试验证的是"UNVERIFIED 发现永不阻断 CI"
+                severity="low",
                 verification_status="UNVERIFIED",
                 detect=lambda ctx: [
                     Finding(
                         rule_id="RULE_UNVERIFIED",
                         category="secret",
-                        severity="critical",
+                        severity="low",
                         message="token assignment",
                         path=ctx.rel_path,
                         remediation="rotate",
@@ -174,3 +175,24 @@ class TestScanCliDetails:
             assert main(["scan", str(project), "--fail-on", "none"]) == 0
         finally:
             default_registry.unregister("RULE_UNVERIFIED")
+
+    def test_registry_rejects_unverified_critical_metadata(self, tmp_path):
+        """UNVERIFIED + critical 的规格在报告元数据构造时必须被拒绝（上限矩阵）。"""
+        from agentsentry.reports.metadata import build_rule_metadata
+
+        default_registry.register(
+            DetectorSpec(
+                rule_id="RULE_UNVERIFIED_CRIT",
+                category="secret",
+                tool="generic",
+                severity="critical",
+                verification_status="UNVERIFIED",
+                detect=lambda ctx: [],
+            )
+        )
+        try:
+            with pytest.raises(Exception) as excinfo:
+                build_rule_metadata(default_registry.detectors())
+            assert "caps severity at" in str(excinfo.value)
+        finally:
+            default_registry.unregister("RULE_UNVERIFIED_CRIT")

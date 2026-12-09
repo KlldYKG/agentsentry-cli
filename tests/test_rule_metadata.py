@@ -24,6 +24,7 @@ from agentsentry.models import (
     RuleMetadata,
     ScanResult,
 )
+from conftest import schema_validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = REPO_ROOT / "schemas"
@@ -46,11 +47,11 @@ def _verified_meta() -> dict:
 
 
 class TestPositive:
-    def test_verified_meta_passes_schema_and_model(self, schema_resolver):
-        jsonschema.validate(_verified_meta(), META_SCHEMA, resolver=schema_resolver)
+    def test_verified_meta_passes_schema_and_model(self, schema_validator):
+        schema_validate(_verified_meta(), META_SCHEMA)
         RuleMetadata.from_dict(_verified_meta())
 
-    def test_not_applicable_secret_rule_without_source(self, schema_resolver):
+    def test_not_applicable_secret_rule_without_source(self, schema_validator):
         meta = RuleMetadata(
             rule_id="SECRETS_GITHUB_TOKEN",
             verification_status="NOT_APPLICABLE",
@@ -59,9 +60,9 @@ class TestPositive:
             applicable_tools=["*"],
             applicable_versions=["unknown"],
         )
-        jsonschema.validate(meta.to_dict(), META_SCHEMA, resolver=schema_resolver)
+        schema_validate(meta.to_dict(), META_SCHEMA)
 
-    def test_unverified_low_is_allowed(self, schema_resolver):
+    def test_unverified_low_is_allowed(self, schema_validator):
         meta = RuleMetadata(
             rule_id="SOME_FUTURE_HINT",
             verification_status="UNVERIFIED",
@@ -70,9 +71,9 @@ class TestPositive:
             applicable_tools=["*"],
             applicable_versions=["unknown"],
         )
-        jsonschema.validate(meta.to_dict(), META_SCHEMA, resolver=schema_resolver)
+        schema_validate(meta.to_dict(), META_SCHEMA)
 
-    def test_scanresult_roundtrip_with_metadata(self, schema_resolver):
+    def test_scanresult_roundtrip_with_metadata(self, schema_validator):
         meta = RuleMetadata.from_dict(_verified_meta())
         finding = Finding(
             rule_id="CLAUDE_BYPASS_PERMISSIONS_MODE",
@@ -86,13 +87,13 @@ class TestPositive:
         )
         result = ScanResult(findings=(finding,), rule_metadata=(meta,), scanned_files=1)
         data = result.to_dict()
-        jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
+        schema_validate(data, RESULT_SCHEMA)
         restored = ScanResult.from_dict(data)
         assert restored.rule_metadata[0].rule_id == "CLAUDE_BYPASS_PERMISSIONS_MODE"
 
-    def test_scanresult_without_metadata_still_valid(self, schema_resolver):
+    def test_scanresult_without_metadata_still_valid(self, schema_validator):
         data = ScanResult().to_dict()
-        jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
+        schema_validate(data, RESULT_SCHEMA)
 
 
 class TestStatusSeverityCaps:
@@ -108,7 +109,7 @@ class TestStatusSeverityCaps:
             )
 
     @pytest.mark.parametrize("severity", ["high", "critical"])
-    def test_unverified_high_or_critical_rejected_by_schema(self, severity, schema_resolver):
+    def test_unverified_high_or_critical_rejected_by_schema(self, severity, schema_validator):
         data = {
             "rule_id": "SOME_FUTURE_HINT",
             "verification_status": "UNVERIFIED",
@@ -120,7 +121,7 @@ class TestStatusSeverityCaps:
             "applicable_versions": ["unknown"],
         }
         with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(data, META_SCHEMA, resolver=schema_resolver)
+            schema_validate(data, META_SCHEMA)
 
     def test_conservative_assumption_high_rejected(self):
         with pytest.raises(ModelValidationError, match="caps severity"):
@@ -158,13 +159,13 @@ class TestStatusSeverityCaps:
 
 
 class TestEvidenceRequirements:
-    def test_verified_without_source_url_rejected(self, schema_resolver):
+    def test_verified_without_source_url_rejected(self, schema_validator):
         data = _verified_meta()
         data["source_url"] = ""
         with pytest.raises(ModelValidationError, match="official http\\(s\\) source_url"):
             RuleMetadata.from_dict(data)
         with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(data, META_SCHEMA, resolver=schema_resolver)
+            schema_validate(data, META_SCHEMA)
 
     def test_verified_without_date_rejected(self):
         data = _verified_meta()

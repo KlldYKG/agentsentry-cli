@@ -9,6 +9,7 @@ import jsonschema
 import pytest
 
 from agentsentry.models import REDACTED, Finding, ModelValidationError, ScanResult
+from conftest import schema_validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FINDING_SCHEMA = json.loads((REPO_ROOT / "schemas" / "finding.schema.json").read_text("utf-8"))
@@ -35,11 +36,11 @@ def _valid_finding_dict() -> dict:
 
 class TestFindingPositive:
     def test_valid_dict_passes_jsonschema(self):
-        jsonschema.validate(_valid_finding_dict(), FINDING_SCHEMA)
+        schema_validate(_valid_finding_dict(), FINDING_SCHEMA)
 
     def test_valid_dict_roundtrips_through_model(self):
         finding = Finding.from_dict(_valid_finding_dict())
-        jsonschema.validate(finding.to_dict(), FINDING_SCHEMA)
+        schema_validate(finding.to_dict(), FINDING_SCHEMA)
         assert finding.evidence == REDACTED
 
     def test_model_instance_validates_against_schema(self):
@@ -55,7 +56,7 @@ class TestFindingPositive:
             remediation="收窄允许的命令模式",
             fingerprint="0123456789abcdef0123456789abcdef",
         )
-        jsonschema.validate(finding.to_dict(), FINDING_SCHEMA)
+        schema_validate(finding.to_dict(), FINDING_SCHEMA)
 
     def test_evidence_defaults_to_redacted(self):
         finding = Finding(
@@ -94,7 +95,7 @@ class TestFindingNegative:
         data = _valid_finding_dict()
         mutation(data)
         with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(data, FINDING_SCHEMA)
+            schema_validate(data, FINDING_SCHEMA)
         with pytest.raises(ModelValidationError):
             Finding.from_dict(data)
 
@@ -106,7 +107,7 @@ class TestFindingNegative:
 
 
 class TestScanResult:
-    def test_valid_result_passes_schema_and_roundtrips(self, schema_resolver):
+    def test_valid_result_passes_schema_and_roundtrips(self, schema_validator):
         finding = Finding.from_dict(_valid_finding_dict())
         result = ScanResult(
             findings=(finding,),
@@ -116,14 +117,14 @@ class TestScanResult:
             skipped_files=2,
         )
         data = result.to_dict()
-        jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
+        schema_validate(data, RESULT_SCHEMA)
         restored = ScanResult.from_dict(data)
         assert restored.scanned_files == 10
         assert restored.findings[0].rule_id == "SECRETS_GITHUB_TOKEN"
 
-    def test_empty_result_is_valid(self, schema_resolver):
+    def test_empty_result_is_valid(self, schema_validator):
         result = ScanResult()
-        jsonschema.validate(result.to_dict(), RESULT_SCHEMA, resolver=schema_resolver)
+        schema_validate(result.to_dict(), RESULT_SCHEMA)
 
     @pytest.mark.parametrize(
         "mutation",
@@ -135,13 +136,13 @@ class TestScanResult:
             lambda d: d.update(findings=[{"not": "a finding"}]),
         ],
     )
-    def test_invalid_result_rejected(self, mutation, schema_resolver):
+    def test_invalid_result_rejected(self, mutation, schema_validator):
         data = ScanResult(
             findings=(Finding.from_dict(_valid_finding_dict()),)
         ).to_dict()
         mutation(data)
         with pytest.raises((jsonschema.ValidationError, ModelValidationError)):
-            jsonschema.validate(data, RESULT_SCHEMA, resolver=schema_resolver)
+            schema_validate(data, RESULT_SCHEMA)
             ScanResult.from_dict(data)
 
     def test_result_rejects_non_finding_entries(self):

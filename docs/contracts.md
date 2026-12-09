@@ -103,6 +103,14 @@ agentsentry-cli --version
 
 同一 ScanResult 生成的 terminal/JSON/SARIF 三种报告：发现总数、各规则计数、路径/行号必须一致；时间戳等非确定字段单独处理，不得以删除必要信息换取一致；三种输出均默认脱敏。
 
+**阶段 06 落实细则（实现背书：tests/test_reports.py）**：
+- 三报告代表**同一发现集**（rule_id/path/line/column/severity 五元组一致，测试断言）；
+- SARIF 2.1.0：`level` 映射 critical/high→error、medium→warning、low/info→note；证据链元数据（verificationStatus/severityRationale/applicableTools）与 finding 附加信息（category/remediation/evidence）一律放 `properties`，标准字段不动；引擎 fingerprint 以命名指纹 `agentsentryFingerprint/v1` 暴露，可回链基线；文档必须通过官方 OASIS schema 校验（离线副本 `schemas/vendor/sarif-schema-2.1.0.json`，来源 https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/ ，SHA-256 记录于 acceptance/phase-06.md）；
+- JSON：`result.schema.json` 校验；`rule_metadata` 全量 53 条规则证据链、逐条过 `rule-metadata.schema.json`；
+- terminal：按严重度分组、含修复建议、全程 `<redacted>`；
+- `--output FILE` 时 stdout 保持干净（任何格式），提示走 stderr；
+- 三种输出对同一扫描**逐字节确定**（无时间戳等非确定字段）。
+
 ## 8. 依赖冻结
 
 - 运行依赖：仅 `PyYAML`（.agentsentry.toml/基线 YAML 解析）、`pathspec`（gitignore 风格排除）；

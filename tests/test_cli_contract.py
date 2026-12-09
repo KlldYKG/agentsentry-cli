@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from agentsentry.cli import EXIT_ERROR, main
+from agentsentry.cli import EXIT_ERROR, EXIT_OK, main
+from conftest import schema_validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,9 +62,19 @@ class TestScanContract:
     def test_scan_empty_dir_exits_0(self, tmp_path):
         assert main(["scan", str(tmp_path)]) == 0
 
-    def test_scan_sarif_exits_2(self, capsys, tmp_path):
-        assert main(["scan", str(tmp_path), "--format", "sarif"]) == EXIT_ERROR
-        assert "尚未实现" in capsys.readouterr().err
+    def test_scan_sarif_validates_against_official_schema(self, tmp_path, capsys):
+        """阶段 06 起 SARIF 报告器已实现：输出必须通过官方 OASIS schema 校验。"""
+        from conftest import schema_validate
+
+        scan_dir = tmp_path / "empty"
+        scan_dir.mkdir()
+        out = tmp_path / "out.sarif"
+        assert main(["scan", str(scan_dir), "--format", "sarif", "--output", str(out)]) == 0
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        sarif_schema = json.loads(
+            (REPO_ROOT / "schemas" / "vendor" / "sarif-schema-2.1.0.json").read_text("utf-8")
+        )
+        schema_validate(payload, sarif_schema)
 
     def test_unknown_flag_is_usage_error(self):
         with pytest.raises(SystemExit) as excinfo:
@@ -85,30 +96,32 @@ class TestScanContract:
         assert excinfo.value.code == 0
         assert "1048576" in capsys.readouterr().out
 
-    def test_json_output_validates_against_result_schema(self, tmp_path, schema_resolver):
-        import jsonschema
-
+    def test_json_output_validates_against_result_schema(self, tmp_path):
         scan_dir = tmp_path / "empty"
         scan_dir.mkdir()
         out = tmp_path / "out.json"
         assert main(["scan", str(scan_dir), "--format", "json", "--output", str(out)]) == 0
         payload = json.loads(out.read_text(encoding="utf-8"))
         result_schema = json.loads((REPO_ROOT / "schemas" / "result.schema.json").read_text("utf-8"))
-        jsonschema.validate(payload, result_schema, resolver=schema_resolver)
+        schema_validate(payload, result_schema)
 
 
-class TestExplainSkeleton:
-    def test_explain_exits_2_without_data(self, capsys):
-        assert main(["explain", "CLAUDE_BYPASS_PERMISSIONS_MODE"]) == EXIT_ERROR
+class TestExplain:
+    def test_explain_registered_rule_prints_evidence(self, capsys):
+        assert main(["explain", "CLAUDE_BYPASS_PERMISSIONS_MODE"]) == EXIT_OK
+        out = capsys.readouterr().out
+        assert "CLAUDE_BYPASS_PERMISSIONS_MODE" in out
+        assert "VERIFIED" in out
+        assert "https://code.claude.com/docs/en/permissions" in out
+        assert "positive:" in out  # 语料驱动的正负样本边界
+
+    def test_explain_unknown_rule_exits_2_without_fabrication(self, capsys):
+        assert main(["explain", "DOES_NOT_EXIST"]) == EXIT_ERROR
         err = capsys.readouterr().err
-        assert "尚未填充" in err
-        assert "CLAUDE_BYPASS_PERMISSIONS_MODE" in err
+        assert "no explanation is fabricated" in err
+        assert "DOES_NOT_EXIST" in err
         # 不得输出虚构解释：stdout 必须为空
         assert capsys.readouterr().out == ""
-
-    def test_explain_any_rule_id_exits_2(self, capsys):
-        assert main(["explain", "DOES_NOT_EXIST"]) == EXIT_ERROR
-        assert "尚未填充" in capsys.readouterr().err
 
     def test_explain_requires_rule_id(self):
         with pytest.raises(SystemExit) as excinfo:
