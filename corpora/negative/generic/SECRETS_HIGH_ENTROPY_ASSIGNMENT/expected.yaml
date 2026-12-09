@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_HIGH_ENTROPY_ASSIGNMENT_neg
+kind: negative
+description: 环境变量引用、低字符集多样性、占位符与低熵重复串不触发
+target_rule_id: SECRETS_HIGH_ENTROPY_ASSIGNMENT

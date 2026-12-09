@@ -43,6 +43,7 @@
 | SECRETS_GITHUB_TOKEN | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_GITHUB_TOKEN` | `negative/generic/SECRETS_GITHUB_TOKEN` | — |
 | SECRETS_GITLAB_PAT | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_GITLAB_PAT` | `negative/generic/SECRETS_GITLAB_PAT` | — |
 | SECRETS_GOOGLE_API_KEY | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_GOOGLE_API_KEY` | `negative/generic/SECRETS_GOOGLE_API_KEY` | — |
+| SECRETS_HIGH_ENTROPY_ASSIGNMENT | generic | secret | CONSERVATIVE_ASSUMPTION | `positive/generic/SECRETS_HIGH_ENTROPY_ASSIGNMENT` | `negative/generic/SECRETS_HIGH_ENTROPY_ASSIGNMENT` | — |
 | SECRETS_HUGGINGFACE_TOKEN | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_HUGGINGFACE_TOKEN` | `negative/generic/SECRETS_HUGGINGFACE_TOKEN` | — |
 | SECRETS_JWT | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_JWT` | `negative/generic/SECRETS_JWT` | — |
 | SECRETS_MONGODB_SRV_URI | generic | secret | NOT_APPLICABLE | `positive/generic/SECRETS_MONGODB_SRV_URI` | `negative/generic/SECRETS_MONGODB_SRV_URI` | — |

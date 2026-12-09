@@ -48,6 +48,7 @@ RULES = [
     ("SECRETS_GENERIC_API_KEY", "secret", "generic", "high", "NOT_APPLICABLE"),
     ("SECRETS_GENERIC_TOKEN", "secret", "generic", "medium", "NOT_APPLICABLE"),
     ("SECRETS_GENERIC_PASSWORD", "secret", "generic", "medium", "NOT_APPLICABLE"),
+    ("SECRETS_HIGH_ENTROPY_ASSIGNMENT", "secret", "generic", "medium", "CONSERVATIVE_ASSUMPTION"),
     # --- claude_code (7) ---
     ("CLAUDE_BYPASS_PERMISSIONS_MODE", "ai_config", "claude_code", "high", "VERIFIED"),
     ("CLAUDE_OVERBROAD_BASH_ALLOW", "ai_config", "claude_code", "high", "VERIFIED"),
@@ -160,8 +161,8 @@ CASES = [
                                   "STRIPE_API_KEY=sk_test_EXAMPLE\n"},
          neg_desc="环境变量引用、注释与过短示例不触发"),
     dict(rule_id="SECRETS_SENDGRID_API_KEY",
-         pos_files={"sendgrid.env": "SENDGRID_API_KEY=SG." + FAKE[:22] + "." + FAKE[:43] + "\n"},
-         pos_desc="SG. 两段式 API key",
+         pos_files={"sendgrid.env": "SENDGRID_API_KEY=SG." + FAKE[:22] + "." + FAKE + "0123456\n"},
+         pos_desc="SG. 两段式 API key（22+43，官方长度）",
          neg_files={"sendgrid.env": "SENDGRID_API_KEY=${SENDGRID_API_KEY}\n# SG. prefix denotes API keys\n"},
          neg_desc="环境变量引用与注释不触发"),
     dict(rule_id="SECRETS_TWILIO_API_KEY",
@@ -230,6 +231,14 @@ CASES = [
          pos_desc="password 语义键名的字面量赋值",
          neg_files={"db.env": "DB_PASSWORD=${DB_PASSWORD}\nDB_PASSWORD=<required>\nDB_PASSWORD=\n"},
          neg_desc="环境变量引用、占位符与空值不触发"),
+    dict(rule_id="SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+         pos_files={"settings.env": "SIGNING_SECRET=j9Xk2LpQw8ZrT5vBn7Ym4Cd6Fg1Hs3Aa\n"},
+         pos_desc="键名含 secret 语义 + 高熵高字符集多样性的字面量赋值（受限兜底）",
+         neg_files={"settings.env": "SIGNING_SECRET=${SIGNING_SECRET}\n"
+                                    "SIGNING_SECRET=abcdefghijklmnop\n"
+                                    "SECRET_PLACEHOLDER=<your-secret>\n"
+                                    "SESSION_SECRET=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"},
+         neg_desc="环境变量引用、低字符集多样性、占位符与低熵重复串不触发"),
     # ================= claude_code =================
     dict(rule_id="CLAUDE_BYPASS_PERMISSIONS_MODE", tool="claude_code",
          pos_files={".claude/settings.json": '{\n  "permissions": {\n    "defaultMode": "bypassPermissions"\n  }\n}\n'},

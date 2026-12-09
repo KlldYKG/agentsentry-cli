@@ -305,6 +305,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--corpus-version", default="0")
     parser.add_argument("--scanner-version", default="0.1.0.dev0")
     parser.add_argument("--enforce", action="store_true", help="exit 1 when redlines are unmet")
+    parser.add_argument(
+        "--category",
+        choices=["secret", "ai_config"],
+        help="restrict rules and cases to one category (e.g. stage-04 secret metrics)",
+    )
     args = parser.parse_args(argv)
 
     corpora_root = Path(args.corpora)
@@ -324,6 +329,13 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_ERROR
 
     rules = load_rules(rules_path)
+    if args.category:
+        rules = {rid: meta for rid, meta in rules.items() if meta["category"] == args.category}
+        cases = [
+            c for c in cases
+            if (c.kind == "positive" and any(r["rule_id"] in rules for r in c.required))
+            or (c.kind == "negative" and (c.target_rule_id or _rule_from_dirname(c.dir_rel)) in rules)
+        ]
     command = " ".join(["corpus_metrics.py"] + (argv if argv is not None else sys.argv[1:]))
     findings = None
     if args.scan_result:

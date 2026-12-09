@@ -52,7 +52,8 @@ def token_detector():
         )
     )
     yield
-    default_registry.clear()
+    # 只注销本测试注册的规则，保留导入时注册的正式检测器
+    default_registry.unregister("RULE_TOKEN")
 
 
 @pytest.mark.usefixtures("token_detector")
@@ -66,13 +67,14 @@ class TestBaselineFlow:
         # 1) first scan finds the issue -> exit 1
         assert main(["scan", str(project), "--fail-on", "medium"]) == 1
 
-        # 2) update baseline -> suppressed -> exit 0; baseline contains no secret
+        # 2) update baseline -> suppressed -> exit 0; baseline contains no secret.
+        #    真实熵兜底规则也会对该 42 位混合值触发（正确行为），故 entries == 2
         assert main(["scan", str(project), "--baseline", str(baseline), "--update-baseline"]) == 0
         content = baseline.read_text(encoding="utf-8")
         assert SECRET not in content
         doc = json.loads(content)
         assert doc["schema_version"] == "1.0"
-        assert len(doc["entries"]) == 1
+        assert len(doc["entries"]) == 2
 
         # 3) rescan with baseline -> suppressed -> exit 0
         assert main(["scan", str(project), "--baseline", str(baseline)]) == 0
@@ -118,9 +120,13 @@ class TestBaselineFlow:
 
 
 class TestScanCliDetails:
-    def test_list_rules_empty_ok(self, capsys):
+    def test_list_rules_lists_registered(self, capsys):
+        # 阶段 04 起默认注册表含 25 条密钥规则（24 具体 + 1 高熵兜底）
         assert main(["scan", "--list-rules"]) == 0
-        assert "no detector rules registered" in capsys.readouterr().out
+        out = capsys.readouterr().out
+        lines = [item for item in out.splitlines() if item.strip()]
+        assert len(lines) == 25
+        assert all("\t" in item for item in lines)  # rule_id\tseverity\tstatus\ttool
 
     def test_ignore_config_error_exit_2(self, tmp_path):
         (tmp_path / ".agentsentry.toml").write_text("bad_key = 1", encoding="utf-8")
@@ -167,4 +173,4 @@ class TestScanCliDetails:
         try:
             assert main(["scan", str(project), "--fail-on", "none"]) == 0
         finally:
-            default_registry.clear()
+            default_registry.unregister("RULE_UNVERIFIED")

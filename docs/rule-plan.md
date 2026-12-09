@@ -10,9 +10,11 @@
 > 旧标注（VERIFIED/PARTIAL/PENDING_EVIDENCE）映射见 docs/differentiation.md 第 5 节。
 > 正负样本计划路径约定：`corpora/positive/<tool>/<RULE_ID>/` 与 `corpora/negative/<tool>/<RULE_ID>/`（阶段 02 落地；契约见 docs/corpus-contract.md）。
 
-## 1. 密钥规则（24 条 ≥ 20，阶段 04 实现）
+## 1. 密钥规则（25 条 ≥ 20，阶段 04 实现）
 
-统一属性：verification_status = **NOT_APPLICABLE**；applicable_tools = `["*"]`；applicable_versions = unknown（notes：格式随厂商演进，实现时以当时官方格式文档为准）；verified_at = unknown（待阶段 04 附格式依据后填写）。样本计划：每条 `corpora/positive/generic/<RULE_ID>/` + `corpora/negative/generic/<RULE_ID>/` 各 ≥1；负样本须覆盖该规则的典型误报源（占位符、示例值、文档引用）。
+> **阶段 04 修订（2026-12-09）**：新增第 25 条 `SECRETS_HIGH_ENTROPY_ASSIGNMENT`（受限高熵兜底）。理由：执行方案 v0.1 能力清单明确要求"≥20 条高置信规则 **+ 受限的高熵兜底**"，此前 rule-plan 遗漏该兜底规则本身；兜底为启发式，按 P0-1 定级 CONSERVATIVE_ASSUMPTION（严重度上限 medium，默认不阻断 CI）。
+
+统一属性（除兜底外）：verification_status = **NOT_APPLICABLE**；applicable_tools = `["*"]`；applicable_versions = unknown（notes：格式随厂商演进，实现时以当时官方格式文档为准）；verified_at = unknown（待阶段 04 附格式依据后填写）。样本计划：每条 `corpora/positive/generic/<RULE_ID>/` + `corpora/negative/generic/<RULE_ID>/` 各 ≥1；负样本须覆盖该规则的典型误报源（占位符、示例值、文档引用）。
 
 | rule_id | 目标格式（虚构样本） | 严重度 | severity_rationale（理由） | 修复方向 |
 |---|---|---|---|---|
@@ -40,6 +42,7 @@
 | SECRETS_GENERIC_API_KEY | 键名含 `api_key`/`apikey` 且值为高置信字面量 | high | 通用兜底：语义明确的 API 凭据赋值 | 按服务方轮换 |
 | SECRETS_GENERIC_TOKEN | 键名含 `token` 且值为字面量 | medium | 语义较宽，置信度中 | 按服务方轮换 |
 | SECRETS_GENERIC_PASSWORD | 键名含 `password`/`passwd` 且为字面量 | medium | 语义较宽，置信度中 | 改用密钥管理器 |
+| SECRETS_HIGH_ENTROPY_ASSIGNMENT | 键名含 secret/token/key/password/credential 语义 + 高熵（≥4.0 bits）+ ≥3 字符类 + 长度 ≥28，仅限 AI 配置/.env*/提示词/Skill 文件 | medium | 启发式兜底，无官方语义依赖，保守定级 | 按服务方轮换 |
 
 **阶段 04 强制前提**：上表 24 条规则实现前必须逐条附**官方格式依据链接与核实日期**（写入 docs/rules/secrets.md 与规则数据文件）；未附依据的规则不得进入语料 required 集合。规则 22–24 为受限通用规则：仅作用于 AI 配置、`.env*`、提示词/Skill 文件中语义明确的赋值行，配占位符/环境变量引用/模板表达式/明显示例值排除清单。
 
@@ -106,14 +109,14 @@ applicable_versions 统一 = unknown（notes：规范有 2025-06-18 与 draft �
 
 | 类别 | 数量 | VERIFIED | CONSERVATIVE_ASSUMPTION | UNVERIFIED | NOT_APPLICABLE |
 |---|---|---|---|---|---|
-| 密钥 | 24 | 0 | 0 | 0 | 24 |
+| 密钥 | 25 | 0 | 1 | 0 | 24 |
 | Claude Code | 7 | 5 | 2 | 0 | 0 |
 | Codex | 7 | 4 | 3 | 0 | 0 |
 | Cursor | 6 | 5 | 1 | 0 | 0 |
 | 通用 MCP | 7 | 1 | 6 | 0 | 0 |
-| **合计** | **51** | 15 | 12 | 0 | 24 |
+| **合计** | **52** | 15 | 13 | 0 | 24 |
 
-> 阶段 02 修订：合计 51（原 52），Cursor 6 条（AUTORUN_HINT 移除，理由见第 4 节）；每类仍 ≥6 达标。
+> 阶段 02 修订：52→51（Cursor AUTORUN_HINT 移除，理由见第 4 节）。阶段 04 修订：51→52（补充方案要求的高熵兜底规则，理由见第 1 节）。每类仍 ≥6 达标。
 
 - 无 UNVERIFIED 状态规则进入计划：凡证据不足者均按 CONSERVATIVE_ASSUMPTION 设计为 info/low/medium 保守提示（如 CLAUDE_MCP_JSON_PLAINTEXT_URL 引用 U1 待复验并以保守级发布）；若阶段 05 复验后仍无法确认语义，可降级为 UNVERIFIED（info/low，永不阻断）或移除，不得伪装 VERIFIED；
 - 未为凑数编造官方语义：CURSOR_MCP_AUTORUN_HINT 与 MCP_ENVFILE_REFERENCE 等不确定项均为 info 级保守提示并明确标注待复验项；

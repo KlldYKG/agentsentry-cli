@@ -168,6 +168,13 @@
     "verification_status": "NOT_APPLICABLE"
   },
   {
+    "rule_id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
     "rule_id": "CLAUDE_BYPASS_PERMISSIONS_MODE",
     "category": "ai_config",
     "tool": "claude_code",

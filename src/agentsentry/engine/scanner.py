@@ -61,6 +61,7 @@ def scan(
 ) -> ScanResult:
     """Run a full scan and return a deterministic ScanResult."""
     started = time.perf_counter()
+    root = Path(root).resolve()
     walk: WalkResult = iter_files(root, gitignore, ignore_paths)
     warnings: list[str] = list(walk.warnings)
     findings: list[Finding] = []

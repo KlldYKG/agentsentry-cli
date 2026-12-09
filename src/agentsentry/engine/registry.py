@@ -54,6 +54,14 @@ class Registry:
         self._specs.clear()
         self._by_rule.clear()
 
+    def unregister(self, rule_id: str) -> None:
+        """Remove exactly one rule (preferred over clear() in fixtures:
+        clear() would also drop the production rules registered at import
+        time)."""
+        spec = self._by_rule.pop(rule_id, None)
+        if spec is not None:
+            self._specs.remove(spec)
+
     def detectors(self) -> tuple[DetectorSpec, ...]:
         return tuple(self._specs)
 

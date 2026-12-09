@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_HIGH_ENTROPY_ASSIGNMENT_pos
+kind: positive
+description: 键名含 secret 语义 + 高熵高字符集多样性的字面量赋值（受限兜底）
+required:
+- rule_id: SECRETS_HIGH_ENTROPY_ASSIGNMENT
+  path: settings.env
