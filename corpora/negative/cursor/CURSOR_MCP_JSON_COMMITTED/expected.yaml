@@ -1,0 +1,11 @@
+case_id: cursor_CURSOR_MCP_JSON_COMMITTED_neg
+kind: negative
+description: 已 gitignore 时文件级跟踪规则不触发；硬编码凭据仍由 ENV_SECRET 覆盖（allowed 例外，理由如左）
+target_rule_id: CURSOR_MCP_JSON_COMMITTED
+allowed:
+- rule_id: CURSOR_MCP_ENV_SECRET
+  path: .cursor/mcp.json
+- rule_id: MCP_ENV_HARDCODED_SECRET
+  path: .cursor/mcp.json
+- rule_id: SECRETS_GENERIC_API_KEY
+  path: .cursor/mcp.json

@@ -1,0 +1,6 @@
+case_id: codex_CODEX_APPROVAL_POLICY_NEVER_pos
+kind: positive
+description: approval_policy 设为 never
+required:
+- rule_id: CODEX_APPROVAL_POLICY_NEVER
+  path: .codex/config.toml

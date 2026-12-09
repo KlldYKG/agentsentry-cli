@@ -1,0 +1,11 @@
+case_id: cursor_CURSOR_MCP_HEADER_SECRET_pos
+kind: positive
+description: headers 硬编码 Bearer 凭据
+required:
+- rule_id: CURSOR_MCP_HEADER_SECRET
+  path: .cursor/mcp.json
+allowed:
+- rule_id: CURSOR_MCP_UNTRUSTED_REMOTE
+  path: .cursor/mcp.json
+- rule_id: MCP_UNTRUSTED_REMOTE_HOST
+  path: .cursor/mcp.json

@@ -1,0 +1,6 @@
+case_id: codex_CODEX_MCP_PLAINTEXT_URL_pos
+kind: positive
+description: mcp_servers 远程 url 明文 http
+required:
+- rule_id: CODEX_MCP_PLAINTEXT_URL
+  path: .codex/config.toml

@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_JWT_pos
+kind: positive
+description: 三段式 JWT
+required:
+- rule_id: SECRETS_JWT
+  path: auth.env

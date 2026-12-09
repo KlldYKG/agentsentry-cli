@@ -1,0 +1,6 @@
+case_id: codex_CODEX_BROAD_WRITABLE_ROOTS_pos
+kind: positive
+description: 可写根目录含家目录与文件系统根
+required:
+- rule_id: CODEX_BROAD_WRITABLE_ROOTS
+  path: .codex/config.toml

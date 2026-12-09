@@ -1,0 +1,6 @@
+case_id: cursor_CURSOR_MCP_JSON_COMMITTED_pos
+kind: positive
+description: 含凭据的 mcp.json 未被 .gitignore 覆盖
+required:
+- rule_id: CURSOR_MCP_JSON_COMMITTED
+  path: .cursor/mcp.json

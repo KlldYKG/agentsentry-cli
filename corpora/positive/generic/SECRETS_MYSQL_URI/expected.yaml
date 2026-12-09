@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_MYSQL_URI_pos
+kind: positive
+description: mysql 连接串内嵌凭据
+required:
+- rule_id: SECRETS_MYSQL_URI
+  path: db.env

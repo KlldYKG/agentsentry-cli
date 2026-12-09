@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_SLACK_BOT_TOKEN_pos
+kind: positive
+description: xoxb- 前缀 bot token
+required:
+- rule_id: SECRETS_SLACK_BOT_TOKEN
+  path: slack.env

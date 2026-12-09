@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_TWILIO_API_KEY_pos
+kind: positive
+description: SK+32hex 且键名含 api_key 语义
+required:
+- rule_id: SECRETS_TWILIO_API_KEY
+  path: twilio.env

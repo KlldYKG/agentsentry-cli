@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_ALLOW_ALL_MCP_TOOLS_pos
+kind: positive
+description: mcp__* 全量放行
+required:
+- rule_id: CLAUDE_ALLOW_ALL_MCP_TOOLS
+  path: .claude/settings.json

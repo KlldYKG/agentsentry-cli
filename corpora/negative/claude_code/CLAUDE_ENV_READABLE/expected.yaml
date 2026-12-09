@@ -1,0 +1,4 @@
+case_id: claude_code_CLAUDE_ENV_READABLE_neg
+kind: negative
+description: 官方示例的 deny 写法覆盖 .env 后不触发
+target_rule_id: CLAUDE_ENV_READABLE

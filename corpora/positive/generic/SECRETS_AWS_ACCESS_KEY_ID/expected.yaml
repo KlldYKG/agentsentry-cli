@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_AWS_ACCESS_KEY_ID_pos
+kind: positive
+description: AKIA 前缀访问密钥 ID 赋值
+required:
+- rule_id: SECRETS_AWS_ACCESS_KEY_ID
+  path: aws.env

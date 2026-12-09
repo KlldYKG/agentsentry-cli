@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tools": {
+      "command": "node",
+      "args": ["server.js"],
+      "env": {"GITHUB_TOKEN": "ghp_0123456789abcdefghijklmnopqrstuvwxyz"}
+    }
+  }
+}

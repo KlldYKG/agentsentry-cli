@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_GENERIC_TOKEN_neg
+kind: negative
+description: 环境变量引用与占位符不触发
+target_rule_id: SECRETS_GENERIC_TOKEN

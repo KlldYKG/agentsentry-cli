@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_HUGGINGFACE_TOKEN_pos
+kind: positive
+description: hf_ 前缀 token
+required:
+- rule_id: SECRETS_HUGGINGFACE_TOKEN
+  path: hf.env

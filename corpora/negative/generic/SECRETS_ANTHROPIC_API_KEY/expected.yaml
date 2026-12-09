@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_ANTHROPIC_API_KEY_neg
+kind: negative
+description: 环境变量引用与过短示例不触发
+target_rule_id: SECRETS_ANTHROPIC_API_KEY

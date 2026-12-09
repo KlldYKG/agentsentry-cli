@@ -1,0 +1,6 @@
+case_id: codex_CODEX_SANDBOX_FULL_ACCESS_pos
+kind: positive
+description: 沙盒完全关闭
+required:
+- rule_id: CODEX_SANDBOX_FULL_ACCESS
+  path: .codex/config.toml

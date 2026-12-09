@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "remote": {"url": "http://api.example.com/mcp"}
+  }
+}

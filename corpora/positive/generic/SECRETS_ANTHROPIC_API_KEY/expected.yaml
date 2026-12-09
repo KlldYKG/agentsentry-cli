@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_ANTHROPIC_API_KEY_pos
+kind: positive
+description: sk-ant- 前缀密钥
+required:
+- rule_id: SECRETS_ANTHROPIC_API_KEY
+  path: anthropic.env

@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_ENV_READABLE_pos
+kind: positive
+description: 存在 .env 但 settings 无 Read(./.env*) deny
+required:
+- rule_id: CLAUDE_ENV_READABLE
+  path: .claude/settings.json

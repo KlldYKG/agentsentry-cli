@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "fetcher": {"command": "npx", "args": ["-y", "some-mcp-server"]}
+  }
+}

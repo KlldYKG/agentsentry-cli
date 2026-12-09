@@ -1,0 +1,359 @@
+[
+  {
+    "rule_id": "SECRETS_AWS_ACCESS_KEY_ID",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_AWS_SECRET_ACCESS_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "critical",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GITHUB_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GITLAB_PAT",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_SLACK_BOT_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_SLACK_APP_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_OPENAI_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_ANTHROPIC_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GOOGLE_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_HUGGINGFACE_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_OPENROUTER_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_STRIPE_SECRET_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_SENDGRID_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_TWILIO_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "medium",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_NPM_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_PYPI_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_MONGODB_SRV_URI",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "critical",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_POSTGRES_URI",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "critical",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_MYSQL_URI",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "critical",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_PRIVATE_KEY_BLOCK",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "critical",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_JWT",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GENERIC_API_KEY",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "high",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GENERIC_TOKEN",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "medium",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "SECRETS_GENERIC_PASSWORD",
+    "category": "secret",
+    "tool": "generic",
+    "severity": "medium",
+    "verification_status": "NOT_APPLICABLE"
+  },
+  {
+    "rule_id": "CLAUDE_BYPASS_PERMISSIONS_MODE",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CLAUDE_OVERBROAD_BASH_ALLOW",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CLAUDE_HOOK_AUTO_APPROVE",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "medium",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CLAUDE_ALLOW_ALL_MCP_TOOLS",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "medium",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CLAUDE_ENV_READABLE",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "low",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CLAUDE_SETTINGS_LOCAL_COMMITTED",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "CLAUDE_MCP_JSON_PLAINTEXT_URL",
+    "category": "ai_config",
+    "tool": "claude_code",
+    "severity": "low",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "CODEX_BYPASS_APPROVALS_SANDBOX",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "critical",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CODEX_APPROVAL_POLICY_NEVER",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CODEX_SANDBOX_FULL_ACCESS",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "critical",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CODEX_NETWORK_ACCESS_OPEN",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CODEX_BROAD_WRITABLE_ROOTS",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "CODEX_AUTO_APPROVAL_REVIEWER",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "low",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "CODEX_MCP_PLAINTEXT_URL",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "low",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "CURSOR_MCP_HEADER_SECRET",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CURSOR_MCP_OAUTH_CLIENT_SECRET",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CURSOR_MCP_PLAINTEXT_URL",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "medium",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CURSOR_MCP_ENV_SECRET",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "high",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CURSOR_MCP_UNTRUSTED_REMOTE",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "low",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CURSOR_MCP_JSON_COMMITTED",
+    "category": "ai_config",
+    "tool": "cursor",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_ENV_HARDCODED_SECRET",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "high",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_PLAINTEXT_URL",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_UNTRUSTED_REMOTE_HOST",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "info",
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "MCP_COMMAND_UNVERIFIED_SOURCE",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "low",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_FS_ROOT_OVERBROAD",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_FILE_WITH_SECRETS_COMMITTED",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "medium",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  },
+  {
+    "rule_id": "MCP_ENVFILE_REFERENCE",
+    "category": "ai_config",
+    "tool": "mcp",
+    "severity": "info",
+    "verification_status": "CONSERVATIVE_ASSUMPTION"
+  }
+]

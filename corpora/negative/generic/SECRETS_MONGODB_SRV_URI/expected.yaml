@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_MONGODB_SRV_URI_neg
+kind: negative
+description: 无凭据连接串与环境变量引用不触发
+target_rule_id: SECRETS_MONGODB_SRV_URI

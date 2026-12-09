@@ -1,0 +1,4 @@
+case_id: codex_CODEX_BROAD_WRITABLE_ROOTS_neg
+kind: negative
+description: 官方示例的具体开发目录不触发
+target_rule_id: CODEX_BROAD_WRITABLE_ROOTS

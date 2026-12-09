@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_STRIPE_SECRET_KEY_pos
+kind: positive
+description: sk_test_ 前缀 secret key
+required:
+- rule_id: SECRETS_STRIPE_SECRET_KEY
+  path: stripe.env

@@ -1,0 +1,6 @@
+case_id: mcp_MCP_FILE_WITH_SECRETS_COMMITTED_pos
+kind: positive
+description: 含凭据的 mcpServers JSON 未被 .gitignore 覆盖
+required:
+- rule_id: MCP_FILE_WITH_SECRETS_COMMITTED
+  path: mcp.json

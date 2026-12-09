@@ -1,0 +1,4 @@
+case_id: codex_CODEX_BYPASS_APPROVALS_SANDBOX_neg
+kind: negative
+description: workspace-write 正常调用不触发
+target_rule_id: CODEX_BYPASS_APPROVALS_SANDBOX

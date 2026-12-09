@@ -71,9 +71,11 @@ applicable_versions 统一 = unknown（notes：U2 复验 config 参考后补充�
 | CODEX_AUTO_APPROVAL_REVIEWER | `approvals_reviewer = "auto_review"` | low | 自动批准子代理减少人工打断；存在性已核实，影响程度表述保守 | CONSERVATIVE_ASSUMPTION | https://openai.com/zh-Hant/index/running-codex-safely | 正：auto_review；负：缺省/人工审阅 | 了解其行为后按需关闭 |
 | CODEX_MCP_PLAINTEXT_URL | `[mcp_servers.*]` 远程 `url` 为 `http://` | low | 明文传输；mcp_servers 表名细节待 U2 复验，仅保守提示 | CONSERVATIVE_ASSUMPTION | U2（config 参考待复验） | 正：http url；负：https url | 改用 https |
 
-## 4. Cursor（tool=cursor，7 条 ≥ 6）
+## 4. Cursor（tool=cursor，6 条 ≥ 6）
 
 applicable_versions 统一 = unknown（notes：U3 复验设置存储后补充）。
+
+> **阶段 02 修订（2026-12-09）**：原第 7 条 `CURSOR_MCP_AUTORUN_HINT`（auto-run/Yolo 保守提示）移除。理由：官方仅核实了免询问行为本身，其配置存储位置 UNVERIFIED（U3），**不存在可核实的文件级触发语义**；为它构造"占位正样本"等于伪造检出，违反 P0-2 可复现原则。该主题降级为文档提示（写入 docs/rules/ai-configs.md 与 explain 输出），不作为规则。Cursor 类保持 6 条达标。
 
 | rule_id | 目标字段/触发条件 | 严重度 | severity_rationale | 状态 | 来源 | 样本计划（负样本边界） | 修复方向 |
 |---|---|---|---|---|---|---|---|
@@ -81,8 +83,7 @@ applicable_versions 统一 = unknown（notes：U3 复验设置存储后补充）
 | CURSOR_MCP_OAUTH_CLIENT_SECRET | `auth.CLIENT_SECRET` 为硬编码字面量 | high | 官方示例明示推荐 `${env:}` 插值而非硬编码 | VERIFIED | https://cursor.com/docs/mcp | 正：硬编码 CLIENT_SECRET；负：`${env:}` 插值 | 改 env 插值 |
 | CURSOR_MCP_PLAINTEXT_URL | 远程 `url` 为 `http://` | medium | 明文传输可被中间人截获 MCP 流量 | VERIFIED | https://cursor.com/docs/mcp（url 字段） | 正：http；负：https | 改 https |
 | CURSOR_MCP_ENV_SECRET | `env` 值为高置信字面量凭据而非插值 | high | 官方安全建议：用受限 API key 并经配置传递；硬编码泄露面大 | VERIFIED | https://docs.cursor.com/en/context/model-context-protocol | 正：字面量凭据；负：`${env:}` 或非凭据值（如 `1`、`true`、路径） | 改 env 插值 |
-| CURSOR_MCP_AUTORUN_HINT | 存在 auto-run/Yolo 免询问使用的保守提示 | info | 免询问行为已核实；存储位置 UNVERIFIED，不做确定性判定，仅提示自查 | CONSERVATIVE_ASSUMPTION | https://docs.cursor.com/en/context/model-context-protocol（行为）；U3（存储位置待复验） | 正：占位说明文件（本规则以 explain 文档提示为主）；负：无 | 用户在 Cursor 设置中自查 auto-run 范围 |
-| CURSOR_MCP_UNTRUSTED_REMOTE | 远程 `url` 指向非本地端点 | low | 官方 Security considerations 明示"验证来源"；未知端点默认仅 info/low 提示 | VERIFIED | https://docs.cursor.com/en/context/model-context-protocol | 正：非 localhost url；负：`http://localhost:3000/mcp` 等本地端点 | 确认服务器来源与代码 |
+| CURSOR_MCP_UNTRUSTED_REMOTE | 远程 `url` 指向非本地端点 | low | 官方 Security considerations 明示"验证来源"；未知端点默认仅 info/low 提示 | VERIFIED | https://docs.cursor.com/en/context/model-context-protocol | 正：非 localhost url；负：`https://localhost:8443/mcp` 等本地端点 | 确认服务器来源与代码 |
 | CURSOR_MCP_JSON_COMMITTED | `.cursor/mcp.json` 被跟踪且 env 含凭据样式值 | medium | 官方未直书"勿提交"，依安全建议保守推断；跟踪判断只读 | CONSERVATIVE_ASSUMPTION | https://docs.cursor.com/en/context/model-context-protocol | 正：被跟踪+凭据 env；负：未被跟踪或 env 无凭据 | 加入 .gitignore，改 env 插值 |
 
 ## 5. 通用 MCP（tool=mcp，7 条 ≥ 6）
@@ -108,9 +109,11 @@ applicable_versions 统一 = unknown（notes：规范有 2025-06-18 与 draft �
 | 密钥 | 24 | 0 | 0 | 0 | 24 |
 | Claude Code | 7 | 5 | 2 | 0 | 0 |
 | Codex | 7 | 4 | 3 | 0 | 0 |
-| Cursor | 7 | 5 | 2 | 0 | 0 |
+| Cursor | 6 | 5 | 1 | 0 | 0 |
 | 通用 MCP | 7 | 1 | 6 | 0 | 0 |
-| **合计** | **52** | 15 | 13 | 0 | 24 |
+| **合计** | **51** | 15 | 12 | 0 | 24 |
+
+> 阶段 02 修订：合计 51（原 52），Cursor 6 条（AUTORUN_HINT 移除，理由见第 4 节）；每类仍 ≥6 达标。
 
 - 无 UNVERIFIED 状态规则进入计划：凡证据不足者均按 CONSERVATIVE_ASSUMPTION 设计为 info/low/medium 保守提示（如 CLAUDE_MCP_JSON_PLAINTEXT_URL 引用 U1 待复验并以保守级发布）；若阶段 05 复验后仍无法确认语义，可降级为 UNVERIFIED（info/low，永不阻断）或移除，不得伪装 VERIFIED；
 - 未为凑数编造官方语义：CURSOR_MCP_AUTORUN_HINT 与 MCP_ENVFILE_REFERENCE 等不确定项均为 info 级保守提示并明确标注待复验项；

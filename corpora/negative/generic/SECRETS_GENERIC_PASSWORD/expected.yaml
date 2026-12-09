@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_GENERIC_PASSWORD_neg
+kind: negative
+description: 环境变量引用、占位符与空值不触发
+target_rule_id: SECRETS_GENERIC_PASSWORD

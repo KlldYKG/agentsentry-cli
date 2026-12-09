@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_PYPI_TOKEN_pos
+kind: positive
+description: pypi- 前缀上传 token
+required:
+- rule_id: SECRETS_PYPI_TOKEN
+  path: pypi.env

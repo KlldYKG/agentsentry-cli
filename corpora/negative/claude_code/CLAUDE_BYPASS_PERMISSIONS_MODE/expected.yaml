@@ -1,0 +1,4 @@
+case_id: claude_code_CLAUDE_BYPASS_PERMISSIONS_MODE_neg
+kind: negative
+description: default 模式与具体 allow 规则不触发
+target_rule_id: CLAUDE_BYPASS_PERMISSIONS_MODE

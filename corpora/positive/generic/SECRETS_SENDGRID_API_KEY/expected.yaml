@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_SENDGRID_API_KEY_pos
+kind: positive
+description: SG. 两段式 API key
+required:
+- rule_id: SECRETS_SENDGRID_API_KEY
+  path: sendgrid.env

@@ -1,0 +1,4 @@
+case_id: claude_code_CLAUDE_SETTINGS_LOCAL_COMMITTED_neg
+kind: negative
+description: .gitignore 覆盖该文件后不触发
+target_rule_id: CLAUDE_SETTINGS_LOCAL_COMMITTED

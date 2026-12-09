@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_STRIPE_SECRET_KEY_neg
+kind: negative
+description: 环境变量引用、注释与过短示例不触发
+target_rule_id: SECRETS_STRIPE_SECRET_KEY

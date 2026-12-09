@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_POSTGRES_URI_pos
+kind: positive
+description: postgres 连接串内嵌凭据
+required:
+- rule_id: SECRETS_POSTGRES_URI
+  path: db.env

@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_GOOGLE_API_KEY_pos
+kind: positive
+description: AIza 前缀 API key
+required:
+- rule_id: SECRETS_GOOGLE_API_KEY
+  path: google.env

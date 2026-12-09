@@ -1,0 +1,6 @@
+case_id: codex_CODEX_AUTO_APPROVAL_REVIEWER_pos
+kind: positive
+description: 启用自动批准子代理
+required:
+- rule_id: CODEX_AUTO_APPROVAL_REVIEWER
+  path: .codex/config.toml

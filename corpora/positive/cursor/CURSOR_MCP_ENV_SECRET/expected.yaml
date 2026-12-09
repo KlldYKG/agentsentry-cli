@@ -1,0 +1,9 @@
+case_id: cursor_CURSOR_MCP_ENV_SECRET_pos
+kind: positive
+description: env 值为字面量凭据而非插值
+required:
+- rule_id: CURSOR_MCP_ENV_SECRET
+  path: .cursor/mcp.json
+allowed:
+- rule_id: SECRETS_GENERIC_API_KEY
+  path: .cursor/mcp.json

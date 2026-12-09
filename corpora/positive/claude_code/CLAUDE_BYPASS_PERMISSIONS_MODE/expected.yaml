@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_BYPASS_PERMISSIONS_MODE_pos
+kind: positive
+description: settings 启用 bypassPermissions 免审批模式
+required:
+- rule_id: CLAUDE_BYPASS_PERMISSIONS_MODE
+  path: .claude/settings.json

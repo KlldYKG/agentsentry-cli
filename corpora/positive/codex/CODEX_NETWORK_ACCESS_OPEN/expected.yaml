@@ -1,0 +1,6 @@
+case_id: codex_CODEX_NETWORK_ACCESS_OPEN_pos
+kind: positive
+description: workspace-write 下放开出站网络
+required:
+- rule_id: CODEX_NETWORK_ACCESS_OPEN
+  path: .codex/config.toml

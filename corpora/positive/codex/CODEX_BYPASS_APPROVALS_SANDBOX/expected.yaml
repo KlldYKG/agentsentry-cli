@@ -1,0 +1,6 @@
+case_id: codex_CODEX_BYPASS_APPROVALS_SANDBOX_pos
+kind: positive
+description: 脚本使用官方明示不推荐的最高自主权开关
+required:
+- rule_id: CODEX_BYPASS_APPROVALS_SANDBOX
+  path: run.sh

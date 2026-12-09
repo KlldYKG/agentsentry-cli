@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_SLACK_APP_TOKEN_pos
+kind: positive
+description: xapp- 前缀 app token
+required:
+- rule_id: SECRETS_SLACK_APP_TOKEN
+  path: slack.env

@@ -1,0 +1,4 @@
+case_id: claude_code_CLAUDE_HOOK_AUTO_APPROVE_neg
+kind: negative
+description: 仅记录型 hook 不触发
+target_rule_id: CLAUDE_HOOK_AUTO_APPROVE

@@ -1,0 +1,4 @@
+case_id: codex_CODEX_AUTO_APPROVAL_REVIEWER_neg
+kind: negative
+description: 未启用自动审阅不触发
+target_rule_id: CODEX_AUTO_APPROVAL_REVIEWER

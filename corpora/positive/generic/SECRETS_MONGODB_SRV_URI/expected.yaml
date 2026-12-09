@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_MONGODB_SRV_URI_pos
+kind: positive
+description: mongodb+srv 连接串内嵌凭据
+required:
+- rule_id: SECRETS_MONGODB_SRV_URI
+  path: db.env

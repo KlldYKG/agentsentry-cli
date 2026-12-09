@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_OVERBROAD_BASH_ALLOW_pos
+kind: positive
+description: allow 含裸 Bash 与全通配
+required:
+- rule_id: CLAUDE_OVERBROAD_BASH_ALLOW
+  path: .claude/settings.json

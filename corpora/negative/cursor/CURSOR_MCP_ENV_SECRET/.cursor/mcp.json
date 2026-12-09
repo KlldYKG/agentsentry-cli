@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tools": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server.js"],
+      "env": {"API_KEY": "${env:API_KEY}", "LOG_LEVEL": "debug"}
+    }
+  }
+}

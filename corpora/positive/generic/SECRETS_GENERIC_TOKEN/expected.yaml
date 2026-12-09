@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_GENERIC_TOKEN_pos
+kind: positive
+description: token 语义键名的字面量赋值
+required:
+- rule_id: SECRETS_GENERIC_TOKEN
+  path: settings.env

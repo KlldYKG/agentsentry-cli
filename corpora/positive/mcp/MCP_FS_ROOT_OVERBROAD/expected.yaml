@@ -1,0 +1,6 @@
+case_id: mcp_MCP_FS_ROOT_OVERBROAD_pos
+kind: positive
+description: 文件系统访问授予根目录
+required:
+- rule_id: MCP_FS_ROOT_OVERBROAD
+  path: mcp.json

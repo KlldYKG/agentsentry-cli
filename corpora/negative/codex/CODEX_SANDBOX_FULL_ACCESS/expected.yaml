@@ -1,0 +1,4 @@
+case_id: codex_CODEX_SANDBOX_FULL_ACCESS_neg
+kind: negative
+description: workspace-write 不触发
+target_rule_id: CODEX_SANDBOX_FULL_ACCESS

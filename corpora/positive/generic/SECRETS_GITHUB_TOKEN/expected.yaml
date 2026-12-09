@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_GITHUB_TOKEN_pos
+kind: positive
+description: ghp_ 前缀经典 PAT 赋值
+required:
+- rule_id: SECRETS_GITHUB_TOKEN
+  path: github.env

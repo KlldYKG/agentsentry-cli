@@ -1,0 +1,6 @@
+case_id: mcp_MCP_COMMAND_UNVERIFIED_SOURCE_pos
+kind: positive
+description: npx 拉取任意包执行
+required:
+- rule_id: MCP_COMMAND_UNVERIFIED_SOURCE
+  path: mcp.json

@@ -1,0 +1,4 @@
+case_id: mcp_MCP_PLAINTEXT_URL_neg_malformed
+kind: negative
+description: 畸形 JSON：解析器必须告警而非崩溃，且不得产出发现（不可解析≠无风险，但也不得虚报明文 url）
+target_rule_id: MCP_PLAINTEXT_URL

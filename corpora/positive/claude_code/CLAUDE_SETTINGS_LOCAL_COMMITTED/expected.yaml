@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_SETTINGS_LOCAL_COMMITTED_pos
+kind: positive
+description: settings.local.json 存在且未被 .gitignore 覆盖
+required:
+- rule_id: CLAUDE_SETTINGS_LOCAL_COMMITTED
+  path: .claude/settings.local.json

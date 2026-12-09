@@ -1,0 +1,9 @@
+case_id: cursor_CURSOR_MCP_UNTRUSTED_REMOTE_pos
+kind: positive
+description: 远程非本地端点需确认来源
+required:
+- rule_id: CURSOR_MCP_UNTRUSTED_REMOTE
+  path: .cursor/mcp.json
+allowed:
+- rule_id: MCP_UNTRUSTED_REMOTE_HOST
+  path: .cursor/mcp.json

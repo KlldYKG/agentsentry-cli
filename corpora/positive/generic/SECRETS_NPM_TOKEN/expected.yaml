@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_NPM_TOKEN_pos
+kind: positive
+description: npm_ 前缀发布 token
+required:
+- rule_id: SECRETS_NPM_TOKEN
+  path: npm.env

@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_GITLAB_PAT_pos
+kind: positive
+description: glpat- 前缀 PAT
+required:
+- rule_id: SECRETS_GITLAB_PAT
+  path: gitlab.env

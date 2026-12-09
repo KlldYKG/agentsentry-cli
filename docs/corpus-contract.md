@@ -38,7 +38,8 @@ forbidden:                # 出现即误报（负案例默认为全部规则）
 
 - **positive 案例**：`required` 非空；`forbidden` 为空（正案例除 required/allowed 外的额外发现计入 allowed 之外的附带项，不判失败但记录进 per_rule 漏报/误报明细，指标公式见 §3）；
 - **negative 案例**：`forbidden` 默认为**全部规则 ID**（允许省略字段，语义等价于全量）；确需例外必须写明理由；
-- 所有 expected.yaml 经 `schemas/corpus-expected.schema.json`（本阶段草案）校验；
+- **negative 案例**可声明 `target_rule_id`（该负样本保护的规则），覆盖检查据此判定"每规则 ≥1 负样本"；
+- 所有 expected.yaml 经 `schemas/corpus-expected.schema.json`（阶段 01 草案，本阶段生效）校验；
 - 密钥样本只含明确无效的虚构字符串；样本文件尽量小且每个问题可独立定位。
 
 ## 3. 指标公式（逐规则优先）

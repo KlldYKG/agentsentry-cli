@@ -1,0 +1,4 @@
+case_id: cursor_CURSOR_MCP_UNTRUSTED_REMOTE_neg
+kind: negative
+description: 本地端点不触发
+target_rule_id: CURSOR_MCP_UNTRUSTED_REMOTE

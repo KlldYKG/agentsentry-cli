@@ -1,0 +1,9 @@
+case_id: mcp_MCP_ENV_HARDCODED_SECRET_pos
+kind: positive
+description: env 值为字面量凭据
+required:
+- rule_id: MCP_ENV_HARDCODED_SECRET
+  path: mcp.json
+allowed:
+- rule_id: SECRETS_GITHUB_TOKEN
+  path: mcp.json

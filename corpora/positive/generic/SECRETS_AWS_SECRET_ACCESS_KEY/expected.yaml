@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_AWS_SECRET_ACCESS_KEY_pos
+kind: positive
+description: aws_secret_access_key 语义键名的 40 位赋值
+required:
+- rule_id: SECRETS_AWS_SECRET_ACCESS_KEY
+  path: aws.env

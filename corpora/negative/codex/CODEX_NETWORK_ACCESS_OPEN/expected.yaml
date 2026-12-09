@@ -1,0 +1,4 @@
+case_id: codex_CODEX_NETWORK_ACCESS_OPEN_neg
+kind: negative
+description: 保持默认关闭不触发
+target_rule_id: CODEX_NETWORK_ACCESS_OPEN

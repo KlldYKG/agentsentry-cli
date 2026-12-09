@@ -1,0 +1,9 @@
+case_id: mcp_MCP_FILE_WITH_SECRETS_COMMITTED_neg
+kind: negative
+description: 已 gitignore 时跟踪规则不触发；硬编码凭据仍由 ENV_HARDCODED_SECRET 覆盖（allowed 例外，理由如左）
+target_rule_id: MCP_FILE_WITH_SECRETS_COMMITTED
+allowed:
+- rule_id: MCP_ENV_HARDCODED_SECRET
+  path: mcp.json
+- rule_id: SECRETS_GENERIC_API_KEY
+  path: mcp.json

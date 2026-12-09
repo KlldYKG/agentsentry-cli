@@ -1,0 +1,4 @@
+case_id: cursor_CURSOR_MCP_HEADER_SECRET_neg
+kind: negative
+description: 官方推荐的 ${env:} 插值不触发
+target_rule_id: CURSOR_MCP_HEADER_SECRET

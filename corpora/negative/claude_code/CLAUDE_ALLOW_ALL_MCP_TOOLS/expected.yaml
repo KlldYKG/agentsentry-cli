@@ -1,0 +1,4 @@
+case_id: claude_code_CLAUDE_ALLOW_ALL_MCP_TOOLS_neg
+kind: negative
+description: 单工具粒度授权不触发
+target_rule_id: CLAUDE_ALLOW_ALL_MCP_TOOLS

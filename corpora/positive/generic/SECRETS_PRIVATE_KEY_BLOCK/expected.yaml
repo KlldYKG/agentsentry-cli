@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_PRIVATE_KEY_BLOCK_pos
+kind: positive
+description: 私钥块头标识（只报头，不读正文）
+required:
+- rule_id: SECRETS_PRIVATE_KEY_BLOCK
+  path: key.pem

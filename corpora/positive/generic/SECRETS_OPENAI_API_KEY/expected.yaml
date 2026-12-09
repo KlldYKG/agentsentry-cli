@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_OPENAI_API_KEY_pos
+kind: positive
+description: sk-proj- 前缀项目密钥
+required:
+- rule_id: SECRETS_OPENAI_API_KEY
+  path: openai.env

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "fs": {"command": "node", "args": ["/opt/mcp/fs-server.js", "/home/user/demo"]}
+  }
+}

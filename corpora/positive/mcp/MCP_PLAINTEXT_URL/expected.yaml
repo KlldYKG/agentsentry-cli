@@ -1,0 +1,9 @@
+case_id: mcp_MCP_PLAINTEXT_URL_pos
+kind: positive
+description: 远程 url 明文 http
+required:
+- rule_id: MCP_PLAINTEXT_URL
+  path: mcp.json
+allowed:
+- rule_id: MCP_UNTRUSTED_REMOTE_HOST
+  path: mcp.json

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "remote": {"url": "https://localhost:9876/sse"}
+  }
+}

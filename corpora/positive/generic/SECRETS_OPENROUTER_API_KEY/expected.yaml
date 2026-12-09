@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_OPENROUTER_API_KEY_pos
+kind: positive
+description: sk-or-v1- 前缀密钥
+required:
+- rule_id: SECRETS_OPENROUTER_API_KEY
+  path: openrouter.env

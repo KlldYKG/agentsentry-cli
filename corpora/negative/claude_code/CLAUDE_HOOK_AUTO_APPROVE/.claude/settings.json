@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {"type": "command", "command": "logger -t claude tool used"}
+    ]
+  }
+}

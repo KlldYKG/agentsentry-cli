@@ -1,0 +1,6 @@
+case_id: mcp_MCP_ENVFILE_REFERENCE_pos
+kind: positive
+description: envFile 指向 .env，需确认不入库
+required:
+- rule_id: MCP_ENVFILE_REFERENCE
+  path: mcp.json

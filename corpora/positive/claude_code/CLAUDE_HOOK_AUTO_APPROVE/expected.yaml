@@ -1,0 +1,6 @@
+case_id: claude_code_CLAUDE_HOOK_AUTO_APPROVE_pos
+kind: positive
+description: hook 命令输出 allow 决策自动批准
+required:
+- rule_id: CLAUDE_HOOK_AUTO_APPROVE
+  path: .claude/settings.json
