@@ -121,11 +121,11 @@ class TestBaselineFlow:
 
 class TestScanCliDetails:
     def test_list_rules_lists_registered(self, capsys):
-        # 阶段 04 起默认注册表含 25 条密钥规则（24 具体 + 1 高熵兜底）
+        # 阶段 05 起默认注册表含 53 条规则（25 密钥 + 28 AI 配置）
         assert main(["scan", "--list-rules"]) == 0
         out = capsys.readouterr().out
         lines = [item for item in out.splitlines() if item.strip()]
-        assert len(lines) == 25
+        assert len(lines) == 53
         assert all("\t" in item for item in lines)  # rule_id\tseverity\tstatus\ttool
 
     def test_ignore_config_error_exit_2(self, tmp_path):

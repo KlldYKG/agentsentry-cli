@@ -19,8 +19,11 @@ class DetectorSpec:
 
     ``detect`` must be deterministic (same input -> same output) and must
     never touch the network, execute audited commands, or read outside the
-    FileContext. Returned Findings may have empty fingerprints — the scanner
-    computes them per docs/contracts.md §4.
+    scan root. Exception (stage 05, cross-file rules): a detector may perform
+    additional read-only file access *within* the scan root (e.g. nearest
+    .gitignore walk-up, sibling .env existence) — still offline, still
+    read-only, still no Git history. Returned Findings may have empty
+    fingerprints — the scanner computes them per docs/contracts.md §4.
     """
 
     rule_id: str

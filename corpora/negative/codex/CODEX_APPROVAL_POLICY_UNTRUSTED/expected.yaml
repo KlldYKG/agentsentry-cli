@@ -1,0 +1,4 @@
+case_id: codex_CODEX_APPROVAL_POLICY_UNTRUSTED_neg
+kind: negative
+description: on-request（官方默认与迁移目标）不触发
+target_rule_id: CODEX_APPROVAL_POLICY_UNTRUSTED

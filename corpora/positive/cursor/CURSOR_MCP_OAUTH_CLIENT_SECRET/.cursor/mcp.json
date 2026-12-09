@@ -2,7 +2,7 @@
   "mcpServers": {
     "figma": {
       "url": "https://api.example.com/mcp",
-      "auth": {"CLIENT_ID": "abc123", "CLIENT_SECRET": "hardcodedFakeSecret0123456789"}
+      "auth": {"CLIENT_ID": "abc123", "CLIENT_SECRET": "hardcodedLiteral0123456789"}
     }
   }
 }

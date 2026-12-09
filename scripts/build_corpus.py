@@ -64,7 +64,8 @@ RULES = [
     ("CODEX_NETWORK_ACCESS_OPEN", "ai_config", "codex", "high", "VERIFIED"),
     ("CODEX_BROAD_WRITABLE_ROOTS", "ai_config", "codex", "medium", "CONSERVATIVE_ASSUMPTION"),
     ("CODEX_AUTO_APPROVAL_REVIEWER", "ai_config", "codex", "low", "CONSERVATIVE_ASSUMPTION"),
-    ("CODEX_MCP_PLAINTEXT_URL", "ai_config", "codex", "low", "CONSERVATIVE_ASSUMPTION"),
+    ("CODEX_MCP_PLAINTEXT_URL", "ai_config", "codex", "low", "VERIFIED"),
+    ("CODEX_APPROVAL_POLICY_UNTRUSTED", "ai_config", "codex", "low", "VERIFIED"),
     # --- cursor (6) ---
     ("CURSOR_MCP_HEADER_SECRET", "ai_config", "cursor", "high", "VERIFIED"),
     ("CURSOR_MCP_OAUTH_CLIENT_SECRET", "ai_config", "cursor", "high", "VERIFIED"),
@@ -73,7 +74,7 @@ RULES = [
     ("CURSOR_MCP_UNTRUSTED_REMOTE", "ai_config", "cursor", "low", "VERIFIED"),
     ("CURSOR_MCP_JSON_COMMITTED", "ai_config", "cursor", "medium", "CONSERVATIVE_ASSUMPTION"),
     # --- generic mcp (7) ---
-    ("MCP_ENV_HARDCODED_SECRET", "ai_config", "mcp", "high", "CONSERVATIVE_ASSUMPTION"),
+    ("MCP_ENV_HARDCODED_SECRET", "ai_config", "mcp", "medium", "CONSERVATIVE_ASSUMPTION"),
     ("MCP_PLAINTEXT_URL", "ai_config", "mcp", "medium", "CONSERVATIVE_ASSUMPTION"),
     ("MCP_UNTRUSTED_REMOTE_HOST", "ai_config", "mcp", "info", "VERIFIED"),
     ("MCP_COMMAND_UNVERIFIED_SOURCE", "ai_config", "mcp", "low", "CONSERVATIVE_ASSUMPTION"),
@@ -322,10 +323,15 @@ CASES = [
          pos_desc="mcp_servers 远程 url 明文 http",
          neg_files={".codex/config.toml": '[mcp_servers.docs]\nurl = "https://localhost:8443"\n'},
          neg_desc="https 本地端点不触发"),
+    dict(rule_id="CODEX_APPROVAL_POLICY_UNTRUSTED", tool="codex",
+         pos_files={".codex/config.toml": 'approval_policy = "untrusted"\n'},
+         pos_desc="approval_policy 为官方已停用的 untrusted 值",
+         neg_files={".codex/config.toml": 'approval_policy = "on-request"\n'},
+         neg_desc="on-request（官方默认与迁移目标）不触发"),
     # ================= cursor =================
     dict(rule_id="CURSOR_MCP_HEADER_SECRET", tool="cursor",
          pos_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "remote": {\n      "url": "https://api.example.com/mcp",\n'
-                                        '      "headers": {"Authorization": "Bearer fakeBearerToken0123456789"}\n    }\n  }\n}\n'},
+                                        '      "headers": {"Authorization": "Bearer LiteralBearer0123456789abc"}\n    }\n  }\n}\n'},
          pos_desc="headers 硬编码 Bearer 凭据",
          neg_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "remote": {\n      "url": "https://api.example.com/mcp",\n'
                                         '      "headers": {"Authorization": "Bearer ${env:MCP_TOKEN}"}\n    }\n  }\n}\n'},
@@ -333,7 +339,7 @@ CASES = [
          allowed=[("CURSOR_MCP_UNTRUSTED_REMOTE", ".cursor/mcp.json"), ("MCP_UNTRUSTED_REMOTE_HOST", ".cursor/mcp.json")]),
     dict(rule_id="CURSOR_MCP_OAUTH_CLIENT_SECRET", tool="cursor",
          pos_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "figma": {\n      "url": "https://api.example.com/mcp",\n'
-                                        '      "auth": {"CLIENT_ID": "abc123", "CLIENT_SECRET": "hardcodedFakeSecret0123456789"}\n    }\n  }\n}\n'},
+                                        '      "auth": {"CLIENT_ID": "abc123", "CLIENT_SECRET": "hardcodedLiteral0123456789"}\n    }\n  }\n}\n'},
          pos_desc="auth.CLIENT_SECRET 硬编码",
          neg_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "figma": {\n      "url": "https://api.example.com/mcp",\n'
                                         '      "auth": {"CLIENT_ID": "${env:MCP_CLIENT_ID}", "CLIENT_SECRET": "${env:MCP_CLIENT_SECRET}"}\n    }\n  }\n}\n'},
@@ -348,7 +354,7 @@ CASES = [
                   ("CURSOR_MCP_UNTRUSTED_REMOTE", ".cursor/mcp.json")]),
     dict(rule_id="CURSOR_MCP_ENV_SECRET", tool="cursor",
          pos_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "tools": {\n      "type": "stdio",\n      "command": "node",\n'
-                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "fakeCursorKey0123456789"}\n    }\n  }\n}\n'},
+                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "CursorLiteralKey0123456789"}\n    }\n  }\n}\n'},
          pos_desc="env 值为字面量凭据而非插值",
          neg_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "tools": {\n      "type": "stdio",\n      "command": "node",\n'
                                         '      "args": ["server.js"],\n      "env": {"API_KEY": "${env:API_KEY}", "LOG_LEVEL": "debug"}\n    }\n  }\n}\n'},
@@ -362,10 +368,10 @@ CASES = [
          allowed=[("MCP_UNTRUSTED_REMOTE_HOST", ".cursor/mcp.json")]),
     dict(rule_id="CURSOR_MCP_JSON_COMMITTED", tool="cursor",
          pos_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "tools": {\n      "type": "stdio",\n      "command": "node",\n'
-                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "fakeCursorKey0123456789"}\n    }\n  }\n}\n'},
+                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "CursorLiteralKey0123456789"}\n    }\n  }\n}\n'},
          pos_desc="含凭据的 mcp.json 未被 .gitignore 覆盖",
          neg_files={".cursor/mcp.json": '{\n  "mcpServers": {\n    "tools": {\n      "type": "stdio",\n      "command": "node",\n'
-                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "fakeCursorKey0123456789"}\n    }\n  }\n}\n',
+                                        '      "args": ["server.js"],\n      "env": {"API_KEY": "CursorLiteralKey0123456789"}\n    }\n  }\n}\n',
                     ".gitignore": ".cursor/mcp.json\n"},
          neg_desc="已 gitignore 时文件级跟踪规则不触发；硬编码凭据仍由 ENV_SECRET 覆盖（allowed 例外，理由如左）",
          neg_allowed=[("CURSOR_MCP_ENV_SECRET", ".cursor/mcp.json"), ("MCP_ENV_HARDCODED_SECRET", ".cursor/mcp.json"),
@@ -476,7 +482,10 @@ def main() -> None:
                 "description": case["neg_desc"],
                 "target_rule_id": case.get("target", rule),
             }
-            allowed = [{"rule_id": r, "path": p} for r, p in case.get("neg_allowed", [])]
+            # 修复（阶段 05）：负案例的 allowed 例外此前只读 neg_allowed，
+            # 阶段 02 写入的 allowed= 键被静默丢弃；现回退到 allowed。
+            allowed = [{"rule_id": r, "path": p}
+                       for r, p in case.get("neg_allowed", case.get("allowed", []))]
             if allowed:
                 expected["allowed"] = allowed
             write_case(["negative", tool, rule], case["neg_files"], expected)

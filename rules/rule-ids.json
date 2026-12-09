@@ -270,7 +270,14 @@
     "category": "ai_config",
     "tool": "codex",
     "severity": "low",
-    "verification_status": "CONSERVATIVE_ASSUMPTION"
+    "verification_status": "VERIFIED"
+  },
+  {
+    "rule_id": "CODEX_APPROVAL_POLICY_UNTRUSTED",
+    "category": "ai_config",
+    "tool": "codex",
+    "severity": "low",
+    "verification_status": "VERIFIED"
   },
   {
     "rule_id": "CURSOR_MCP_HEADER_SECRET",
@@ -318,7 +325,7 @@
     "rule_id": "MCP_ENV_HARDCODED_SECRET",
     "category": "ai_config",
     "tool": "mcp",
-    "severity": "high",
+    "severity": "medium",
     "verification_status": "CONSERVATIVE_ASSUMPTION"
   },
   {

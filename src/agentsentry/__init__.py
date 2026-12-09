@@ -29,9 +29,11 @@ __all__ = [
 ]
 __version__ = "0.1.0.dev0"
 
-# Populate the default registry with the secret detectors (stage 04).
-# Stage 05 will append the AI-config detectors here.
+# Populate the default registry: secret detectors (stage 04) + AI-config
+# detectors (stage 05).
+from agentsentry.detectors.aiconfig import register_all as _register_aiconfig  # noqa: E402
 from agentsentry.detectors.secrets import register_all as _register_secrets  # noqa: E402
 from agentsentry.engine.registry import default_registry  # noqa: E402
 
 _register_secrets(default_registry)
+_register_aiconfig(default_registry)

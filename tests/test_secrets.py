@@ -164,7 +164,8 @@ class TestGuarantees:
         from agentsentry.detectors.secrets import evidence_table
 
         rows = {r["rule_id"]: r for r in evidence_table()}
-        assert set(rows) == set(SPECS)
+        secret_ids = {rid for rid in SPECS if rid.startswith("SECRETS_")}
+        assert set(rows) == secret_ids  # 阶段 05 起注册表另含 AI 规则，不属于本表
         for rid, row in rows.items():
             assert row["verified_at"] == "2026-12-09"
             assert row["source_url"]

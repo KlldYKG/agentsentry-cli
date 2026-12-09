@@ -48,7 +48,7 @@
 
 ## 2. Claude Code（tool=claude_code，7 条 ≥ 6）
 
-applicable_versions 统一 = unknown（notes：版本范围未核实，U1/U4 复验时补充）。核实日期除注明外均为 2026-12-09。
+applicable_versions 统一 = unknown（notes：官方文档未声明字段级最低版本；U1/U4 已于 2026-12-09 复验（见 00-research.md §7），版本范围留待阶段 09/10 以发布日官方文档为准复核，不猜测）。
 
 | rule_id | 目标字段/触发条件 | 严重度 | severity_rationale | 状态 | 来源 | 样本计划（负样本边界） | 修复方向 |
 |---|---|---|---|---|---|---|---|
@@ -58,11 +58,11 @@ applicable_versions 统一 = unknown（notes：版本范围未核实，U1/U4 复
 | CLAUDE_ALLOW_ALL_MCP_TOOLS | `mcp__*` 或裸服务器通配 allow 规则 | medium | 通配放行全部 MCP 工具，扩大第三方工具攻击面 | VERIFIED | https://code.claude.com/docs/en/permissions | 正：`mcp__*`；负：`mcp__server__tool` 单工具规则 | 按工具粒度授权 |
 | CLAUDE_ENV_READABLE | 项目 settings 无 `Read(./.env*)` deny 而工作区存在 .env | low | 官方示例直接给出该 deny 用法；"缺失即建议"属保守推断，故 low | VERIFIED | https://docs.claude.com/zh-CN/docs/claude-code/settings | 正：无 deny+有 .env；负：含 deny 规则的 settings | 添加 deny 规则 |
 | CLAUDE_SETTINGS_LOCAL_COMMITTED | `.claude/settings.local.json` 被版本控制跟踪 | medium | 官方定义其为本地不入库文件；"被跟踪=风险"为保守推断（可能含个人路径/偏好） | CONSERVATIVE_ASSUMPTION | https://docs.claude.com/zh-CN/docs/claude-code/settings | 正：本地文件被跟踪（只读判断）；负：.gitignore 已排除 | 加入 .gitignore |
-| CLAUDE_MCP_JSON_PLAINTEXT_URL | `.mcp.json` 中 `url` 为 `http://` 明文 | low | 明文传输可被截获；`.mcp.json` 官方全文待 U1 复验，仅保守提示 | CONSERVATIVE_ASSUMPTION | U1（https://code.claude.com/docs/en/mcp 待复验） | 正：http url；负：https url | 改用 https |
+| CLAUDE_MCP_JSON_PLAINTEXT_URL | `.mcp.json` 中 `url` 为 `http://` 明文 | low | 明文传输可被截获；`.mcp.json` 形状与 url 字段经 U1 复验核实（2026-12-09） | VERIFIED | https://code.claude.com/docs/en/mcp | 正：http url；负：https url | 改用 https |
 
 ## 3. Codex（tool=codex，7 条 ≥ 6）
 
-applicable_versions 统一 = unknown（notes：U2 复验 config 参考后补充）。
+applicable_versions 统一 = unknown（notes：U2 已于 2026-12-09 复验（approval_policy/sandbox_mode 完整枚举见 00-research.md §7）；版本范围留待阶段 09/10 复核，不猜测）。
 
 | rule_id | 目标字段/触发条件 | 严重度 | severity_rationale | 状态 | 来源 | 样本计划（负样本边界） | 修复方向 |
 |---|---|---|---|---|---|---|---|
@@ -72,11 +72,14 @@ applicable_versions 统一 = unknown（notes：U2 复验 config 参考后补充�
 | CODEX_NETWORK_ACCESS_OPEN | `[sandbox_workspace_write] network_access = true` | high | 沙盒内放开出站网络，扩大数据外传面 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：network_access=true；负：缺省（默认关）或 false | 保持默认关闭，按需加域名白名单 |
 | CODEX_BROAD_WRITABLE_ROOTS | `writable_roots` 含 `~`、`/` 等过宽路径 | medium | 字段语义已核实；"过宽"判定阈值为保守假设（官方未定义标准） | CONSERVATIVE_ASSUMPTION | https://developers.openai.com/codex/agent-approvals-security | 正：`~`/`/`；负：`~/development` 类显式项目目录（官方示例） | 收窄到具体项目目录 |
 | CODEX_AUTO_APPROVAL_REVIEWER | `approvals_reviewer = "auto_review"` | low | 自动批准子代理减少人工打断；存在性已核实，影响程度表述保守 | CONSERVATIVE_ASSUMPTION | https://openai.com/zh-Hant/index/running-codex-safely | 正：auto_review；负：缺省/人工审阅 | 了解其行为后按需关闭 |
-| CODEX_MCP_PLAINTEXT_URL | `[mcp_servers.*]` 远程 `url` 为 `http://` | low | 明文传输；mcp_servers 表名细节待 U2 复验，仅保守提示 | CONSERVATIVE_ASSUMPTION | U2（config 参考待复验） | 正：http url；负：https url | 改用 https |
+| CODEX_MCP_PLAINTEXT_URL | `[mcp_servers.*]` 远程 `url` 为 `http://` | low | 明文传输；`[mcp_servers]` 配置面经 U2 复验核实（2026-12-09） | VERIFIED | https://developers.openai.com/codex/config-file/config-basic | 正：http url；负：https url | 改用 https |
+| CODEX_APPROVAL_POLICY_UNTRUSTED | `approval_policy = "untrusted"` | low | 官方明示该取值**已停用**且可能导致客户端无法启动——属配置正确性/可用性风险而非新增授权 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：untrusted；负：on-request/on-failure/never | 按官方迁移指引改为 `sandbox_mode = "read-only"` + `approval_policy = "on-request"` |
+
+> **阶段 05 修订（2026-12-09）**：① U2 复验后新增第 8 条 Codex 规则 `CODEX_APPROVAL_POLICY_UNTRUSTED`（官方安全页明示该值已停用、可致客户端无法启动；正式核实记录见 00-research.md §7）；② `CODEX_MCP_PLAINTEXT_URL` 升级 VERIFIED（U2 核实 `[mcp_servers]` 配置面）。Codex 类 7→8 条。
 
 ## 4. Cursor（tool=cursor，6 条 ≥ 6）
 
-applicable_versions 统一 = unknown（notes：U3 复验设置存储后补充）。
+applicable_versions 统一 = unknown（notes：U3 已于 2026-12-09 复验——auto-run 为 UI 设置/SDK permissions.json，不在 mcp.json 内；版本范围不猜测）。
 
 > **阶段 02 修订（2026-12-09）**：原第 7 条 `CURSOR_MCP_AUTORUN_HINT`（auto-run/Yolo 保守提示）移除。理由：官方仅核实了免询问行为本身，其配置存储位置 UNVERIFIED（U3），**不存在可核实的文件级触发语义**；为它构造"占位正样本"等于伪造检出，违反 P0-2 可复现原则。该主题降级为文档提示（写入 docs/rules/ai-configs.md 与 explain 输出），不作为规则。Cursor 类保持 6 条达标。
 
@@ -93,11 +96,11 @@ applicable_versions 统一 = unknown（notes：U3 复验设置存储后补充）
 
 **边界前提（阶段 00 已核实）**：MCP 规范本身不定义客户端配置文件格式；`mcpServers` JSON 形状是 Claude Code/Cursor/Claude Desktop 的事实惯例，Codex 用 TOML。因此通用 MCP 规则以 `mcpServers` JSON 文件为解析对象，状态多为 CONSERVATIVE_ASSUMPTION（依托规范安全原则与客户端官方建议）。
 
-applicable_versions 统一 = unknown（notes：规范有 2025-06-18 与 draft 版；客户端配置惯例随版本演进，U5 复验 registry schema 后补充）。
+applicable_versions 统一 = unknown（notes：U5 已于 2026-12-09 复验——registry server.json 为发布清单而非客户端配置，边界不变；版本范围不猜测）。
 
 | rule_id | 目标字段/触发条件 | 严重度 | severity_rationale | 状态 | 来源 | 样本计划（负样本边界） | 修复方向 |
 |---|---|---|---|---|---|---|---|
-| MCP_ENV_HARDCODED_SECRET | `mcpServers.*.env` 值为高置信字面量凭据 | high | 各客户端官方均建议凭据经 env 插值传入；mcpServers 形状为事实惯例，故保守定级 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18（安全原则）+ cursor.com/docs/mcp | 正：env 含字面量凭据；负：`${env:}` 插值/非凭据值 | 改 env 插值 |
+| MCP_ENV_HARDCODED_SECRET | `mcpServers.*.env` 值为高置信字面量凭据 | medium | 凭据硬编码泄露面大；但 mcpServers 形状为事实惯例而非规范字段——阶段 05 修正：规划期 high 与 CONSERVATIVE_ASSUMPTION 上限矛盾，由上限测试暴露后按纪律降级 medium | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18（安全原则）+ cursor.com/docs/mcp | 正：env 含字面量凭据；负：`${env:}` 插值/非凭据值 | 改 env 插值 |
 | MCP_PLAINTEXT_URL | 远程 `url` 为 `http://` | medium | 明文传输 MCP 流量可被截获 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18 | 正：http；负：https | 改 https |
 | MCP_UNTRUSTED_REMOTE_HOST | `url` 指向非本地主机 | info | 规范原文：工具描述视为不可信、调用须经用户同意——直接支持"确认来源"提示 | VERIFIED | https://modelcontextprotocol.io/specification/2025-06-18 | 正：非 localhost url；负：localhost url | 验证服务器来源与代码 |
 | MCP_COMMAND_UNVERIFIED_SOURCE | `command` 为 `npx`/`uvx` 等拉取任意包的执行方式 | low | 规范安全原则"验证来源"佐证；不判定具体包信誉，避免编造 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18 | 正：npx 任意包名；负：本地已审代码/固定路径可执行文件 | 改本地固定路径或锁定版本 |
@@ -110,13 +113,13 @@ applicable_versions 统一 = unknown（notes：规范有 2025-06-18 与 draft �
 | 类别 | 数量 | VERIFIED | CONSERVATIVE_ASSUMPTION | UNVERIFIED | NOT_APPLICABLE |
 |---|---|---|---|---|---|
 | 密钥 | 25 | 0 | 1 | 0 | 24 |
-| Claude Code | 7 | 5 | 2 | 0 | 0 |
-| Codex | 7 | 4 | 3 | 0 | 0 |
+| Claude Code | 7 | 6 | 1 | 0 | 0 |
+| Codex | 8 | 6 | 2 | 0 | 0 |
 | Cursor | 6 | 5 | 1 | 0 | 0 |
 | 通用 MCP | 7 | 1 | 6 | 0 | 0 |
-| **合计** | **52** | 15 | 13 | 0 | 24 |
+| **合计** | **53** | 18 | 11 | 0 | 24 |
 
-> 阶段 02 修订：52→51（Cursor AUTORUN_HINT 移除，理由见第 4 节）。阶段 04 修订：51→52（补充方案要求的高熵兜底规则，理由见第 1 节）。每类仍 ≥6 达标。
+> 修订历史：阶段 02 修订 52→51（Cursor AUTORUN_HINT 移除，理由见第 4 节）；阶段 04 修订 51→52（高熵兜底补充，见第 1 节）；阶段 05 修订 52→53（U2 复验新增 CODEX_APPROVAL_POLICY_UNTRUSTED，见第 3 节）。每类仍 ≥6 达标。
 
 - 无 UNVERIFIED 状态规则进入计划：凡证据不足者均按 CONSERVATIVE_ASSUMPTION 设计为 info/low/medium 保守提示（如 CLAUDE_MCP_JSON_PLAINTEXT_URL 引用 U1 待复验并以保守级发布）；若阶段 05 复验后仍无法确认语义，可降级为 UNVERIFIED（info/low，永不阻断）或移除，不得伪装 VERIFIED；
 - 未为凑数编造官方语义：CURSOR_MCP_AUTORUN_HINT 与 MCP_ENVFILE_REFERENCE 等不确定项均为 info 级保守提示并明确标注待复验项；

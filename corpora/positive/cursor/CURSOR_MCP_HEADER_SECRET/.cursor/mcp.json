@@ -2,7 +2,7 @@
   "mcpServers": {
     "remote": {
       "url": "https://api.example.com/mcp",
-      "headers": {"Authorization": "Bearer fakeBearerToken0123456789"}
+      "headers": {"Authorization": "Bearer LiteralBearer0123456789abc"}
     }
   }
 }

@@ -204,12 +204,12 @@ class TestRealCorpusConsistency:
 
     def test_rule_ids_json_counts(self):
         rules = corpus_metrics.load_rules(REPO_ROOT / "rules" / "rule-ids.json")
-        assert len(rules) == 52  # 24 specific + entropy fallback (stage 04)
+        assert len(rules) == 53  # 25 secrets + 28 AI-config (stage 05)
         secrets = [r for r in rules.values() if r["category"] == "secret"]
         assert len(secrets) == 25
         per_tool = {t: sum(1 for r in rules.values() if r["tool"] == t and r["category"] == "ai_config")
                     for t in ("claude_code", "codex", "cursor", "mcp")}
-        assert per_tool == {"claude_code": 7, "codex": 7, "cursor": 6, "mcp": 7}
+        assert per_tool == {"claude_code": 7, "codex": 8, "cursor": 6, "mcp": 7}
 
     def test_every_rule_id_documented_in_rule_plan(self):
         rules = corpus_metrics.load_rules(REPO_ROOT / "rules" / "rule-ids.json")

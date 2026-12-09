@@ -2,3 +2,6 @@ case_id: cursor_CURSOR_MCP_ENV_SECRET_neg
 kind: negative
 description: ${env:} 插值与非凭据值不触发
 target_rule_id: CURSOR_MCP_ENV_SECRET
+allowed:
+- rule_id: SECRETS_GENERIC_API_KEY
+  path: .cursor/mcp.json

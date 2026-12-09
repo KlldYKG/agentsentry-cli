@@ -1,0 +1,1006 @@
+{
+  "corpus_version": "git-head",
+  "scanner_version": "0.1.0.dev0",
+  "command": "corpus_metrics.py --scan-result acceptance/secret-scan-raw.json --corpus-version git-head --scanner-version 0.1.0.dev0 --output acceptance/full-metrics-stage05.json",
+  "corpus_stats": {
+    "positive_cases": 53,
+    "negative_cases": 54,
+    "rules_total": 53
+  },
+  "missing_samples": [],
+  "unknown_rules_in_corpus": [],
+  "per_rule": [
+    {
+      "rule_id": "CLAUDE_ALLOW_ALL_MCP_TOOLS",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_ALLOW_ALL_MCP_TOOLS"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_ALLOW_ALL_MCP_TOOLS"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_BYPASS_PERMISSIONS_MODE",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_BYPASS_PERMISSIONS_MODE"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_BYPASS_PERMISSIONS_MODE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_ENV_READABLE",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_ENV_READABLE"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_ENV_READABLE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_HOOK_AUTO_APPROVE",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_HOOK_AUTO_APPROVE"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_HOOK_AUTO_APPROVE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_MCP_JSON_PLAINTEXT_URL",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_MCP_JSON_PLAINTEXT_URL"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_MCP_JSON_PLAINTEXT_URL"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_OVERBROAD_BASH_ALLOW",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_OVERBROAD_BASH_ALLOW"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_OVERBROAD_BASH_ALLOW"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CLAUDE_SETTINGS_LOCAL_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/claude_code/CLAUDE_SETTINGS_LOCAL_COMMITTED"
+        ],
+        "negative": [
+          "negative/claude_code/CLAUDE_SETTINGS_LOCAL_COMMITTED"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_APPROVAL_POLICY_NEVER",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_APPROVAL_POLICY_NEVER"
+        ],
+        "negative": [
+          "negative/codex/CODEX_APPROVAL_POLICY_NEVER"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_APPROVAL_POLICY_UNTRUSTED",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_APPROVAL_POLICY_UNTRUSTED"
+        ],
+        "negative": [
+          "negative/codex/CODEX_APPROVAL_POLICY_UNTRUSTED"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_AUTO_APPROVAL_REVIEWER",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_AUTO_APPROVAL_REVIEWER"
+        ],
+        "negative": [
+          "negative/codex/CODEX_AUTO_APPROVAL_REVIEWER"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_BROAD_WRITABLE_ROOTS",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_BROAD_WRITABLE_ROOTS"
+        ],
+        "negative": [
+          "negative/codex/CODEX_BROAD_WRITABLE_ROOTS"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_BYPASS_APPROVALS_SANDBOX",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_BYPASS_APPROVALS_SANDBOX"
+        ],
+        "negative": [
+          "negative/codex/CODEX_BYPASS_APPROVALS_SANDBOX"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_MCP_PLAINTEXT_URL",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_MCP_PLAINTEXT_URL"
+        ],
+        "negative": [
+          "negative/codex/CODEX_MCP_PLAINTEXT_URL"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_NETWORK_ACCESS_OPEN",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_NETWORK_ACCESS_OPEN"
+        ],
+        "negative": [
+          "negative/codex/CODEX_NETWORK_ACCESS_OPEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CODEX_SANDBOX_FULL_ACCESS",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "codex",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/codex/CODEX_SANDBOX_FULL_ACCESS"
+        ],
+        "negative": [
+          "negative/codex/CODEX_SANDBOX_FULL_ACCESS"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_ENV_SECRET",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_ENV_SECRET"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_ENV_SECRET"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_HEADER_SECRET",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_HEADER_SECRET"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_HEADER_SECRET"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_JSON_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_JSON_COMMITTED"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_JSON_COMMITTED"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_OAUTH_CLIENT_SECRET",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_OAUTH_CLIENT_SECRET"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_OAUTH_CLIENT_SECRET"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_PLAINTEXT_URL",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_PLAINTEXT_URL"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_PLAINTEXT_URL"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "CURSOR_MCP_UNTRUSTED_REMOTE",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/cursor/CURSOR_MCP_UNTRUSTED_REMOTE"
+        ],
+        "negative": [
+          "negative/cursor/CURSOR_MCP_UNTRUSTED_REMOTE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_COMMAND_UNVERIFIED_SOURCE",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_COMMAND_UNVERIFIED_SOURCE"
+        ],
+        "negative": [
+          "negative/mcp/MCP_COMMAND_UNVERIFIED_SOURCE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_ENVFILE_REFERENCE",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_ENVFILE_REFERENCE"
+        ],
+        "negative": [
+          "negative/mcp/MCP_ENVFILE_REFERENCE"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_ENV_HARDCODED_SECRET",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_ENV_HARDCODED_SECRET"
+        ],
+        "negative": [
+          "negative/mcp/MCP_ENV_HARDCODED_SECRET"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_FILE_WITH_SECRETS_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_FILE_WITH_SECRETS_COMMITTED"
+        ],
+        "negative": [
+          "negative/mcp/MCP_FILE_WITH_SECRETS_COMMITTED"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_FS_ROOT_OVERBROAD",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_FS_ROOT_OVERBROAD"
+        ],
+        "negative": [
+          "negative/mcp/MCP_FS_ROOT_OVERBROAD"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_PLAINTEXT_URL",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_PLAINTEXT_URL"
+        ],
+        "negative": [
+          "negative/mcp/MCP_PLAINTEXT_URL",
+          "negative/mcp/MCP_PLAINTEXT_URL_malformed"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "MCP_UNTRUSTED_REMOTE_HOST",
+      "verification_status": "VERIFIED",
+      "category": "ai_config",
+      "tool": "mcp",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/mcp/MCP_UNTRUSTED_REMOTE_HOST"
+        ],
+        "negative": [
+          "negative/mcp/MCP_UNTRUSTED_REMOTE_HOST"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_ANTHROPIC_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_ANTHROPIC_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_ANTHROPIC_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_AWS_ACCESS_KEY_ID",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_AWS_ACCESS_KEY_ID"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_AWS_ACCESS_KEY_ID"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_AWS_SECRET_ACCESS_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_AWS_SECRET_ACCESS_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_AWS_SECRET_ACCESS_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GENERIC_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GENERIC_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_PASSWORD",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GENERIC_PASSWORD"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GENERIC_PASSWORD"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GENERIC_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GENERIC_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GITHUB_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GITHUB_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GITHUB_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GITLAB_PAT",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GITLAB_PAT"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GITLAB_PAT"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_GOOGLE_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_GOOGLE_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_GOOGLE_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_HIGH_ENTROPY_ASSIGNMENT"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_HIGH_ENTROPY_ASSIGNMENT"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_HUGGINGFACE_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_HUGGINGFACE_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_HUGGINGFACE_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_JWT",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_JWT"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_JWT"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_MONGODB_SRV_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_MONGODB_SRV_URI"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_MONGODB_SRV_URI"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_MYSQL_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_MYSQL_URI"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_MYSQL_URI"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_NPM_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_NPM_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_NPM_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_OPENAI_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_OPENAI_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_OPENAI_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_OPENROUTER_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_OPENROUTER_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_OPENROUTER_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_POSTGRES_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_POSTGRES_URI"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_POSTGRES_URI"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_PRIVATE_KEY_BLOCK",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_PRIVATE_KEY_BLOCK"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_PRIVATE_KEY_BLOCK"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_PYPI_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_PYPI_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_PYPI_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_SENDGRID_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_SENDGRID_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_SENDGRID_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_SLACK_APP_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_SLACK_APP_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_SLACK_APP_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_SLACK_BOT_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_SLACK_BOT_TOKEN"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_SLACK_BOT_TOKEN"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_STRIPE_SECRET_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_STRIPE_SECRET_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_STRIPE_SECRET_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    },
+    {
+      "rule_id": "SECRETS_TWILIO_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "category": "secret",
+      "tool": "generic",
+      "missing_samples": [],
+      "sample_paths": {
+        "positive": [
+          "positive/generic/SECRETS_TWILIO_API_KEY"
+        ],
+        "negative": [
+          "negative/generic/SECRETS_TWILIO_API_KEY"
+        ]
+      },
+      "required_total": 1,
+      "hit": 1,
+      "false_positives": 0
+    }
+  ],
+  "totals": {
+    "required_total": 53,
+    "hit": 53,
+    "detection_rate": 1.0,
+    "negative_cases": 54,
+    "false_positive_cases": 0,
+    "negative_false_positive_rate": 0.0,
+    "ai_tool_detection": {
+      "claude_code": {
+        "required_total": 7,
+        "hit": 7,
+        "detection_rate": 1.0
+      },
+      "codex": {
+        "required_total": 8,
+        "hit": 8,
+        "detection_rate": 1.0
+      },
+      "cursor": {
+        "required_total": 6,
+        "hit": 6,
+        "detection_rate": 1.0
+      },
+      "mcp": {
+        "required_total": 7,
+        "hit": 7,
+        "detection_rate": 1.0
+      }
+    },
+    "redlines": {
+      "detection_rate_ge_0.90": true,
+      "negative_fp_rate_le_0.05": true,
+      "ai_tools_100pct": true
+    }
+  },
+  "false_negatives": [],
+  "false_positives": []
+}

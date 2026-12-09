@@ -137,11 +137,15 @@
 
 ## 7. 阶段 05 前必须复验的清单（UNVERIFIED 汇总）
 
-| # | 项 | 复验方式 |
-|---|---|---|
-| U1 | Claude Code `.mcp.json` 官方文档全文 | 打开 https://code.claude.com/docs/en/mcp |
-| U2 | Codex `approval_policy` 完整枚举与 `[mcp_servers]` 表名细节 | 打开官方 config 参考页全文 |
-| U3 | Cursor 自动批准/Yolo 的配置存储位置 | 官方 docs 设置页 |
-| U4 | Claude Code managed settings 路径 | 官方 settings/IAM 页 |
-| U5 | MCP registry server.json 官方 schema | 官方 registry 仓库 |
-| U6 | SARIF schema 文件下载与 OASIS 许可兼容性 | 下载并核对许可条款 |
+> **2026-12-09 阶段 05 前置复验已完成**，结果如下（全部为当日官方域检索核实）：
+
+| # | 项 | 复验结果 | 状态 | 依据与影响 |
+|---|---|---|---|---|
+| U1 | Claude Code `.mcp.json` 官方文档全文 | 项目根 `.mcp.json`（project scope）、`~/.claude.json`（local/user scope）、顶层键 `mcpServers`；插件 `.mcp.json` 亦为官方形状；未信任目录中的 project scope server 需人工批准（pending approval 信任门禁） | **已核实** | https://code.claude.com/docs/en/mcp ；CLAUDE_MCP_JSON_PLAINTEXT_URL 升级 VERIFIED |
+| U2 | Codex `approval_policy` 完整枚举与 `[mcp_servers]` 表名 | 官方确认取值：`untrusted`（**已停用，可能导致客户端无法启动**）、`on-failure`、`on-request`（默认）、`never`；`sandbox_mode`：`read-only`、`workspace-write`（默认）、`danger-full-access`；`~/.codex/config.toml` + 受信任项目 `.codex/config.toml` 分层；MCP 服务器经 config 配置（config-basic 官方页） | **已核实** | https://developers.openai.com/codex/config-file/config-basic 、https://developers.openai.com/codex/agent-approvals-security ；CODEX_MCP_PLAINTEXT_URL 升级 VERIFIED；**新增规则 CODEX_APPROVAL_POLICY_UNTRUSTED**（官方明示该值已停用） |
+| U3 | Cursor 自动批准/Yolo 的配置存储位置 | auto-run/Yolo 为 **UI 设置**（Settings → Features → MCP / Agents → Run Mode）；SDK 场景经 `permissions.json`（`autoRun.allow_instructions` 等）配置；**均不在 `.cursor/mcp.json` 内** | **已核实（证实原决策）** | https://docs.cursor.com/en/context/model-context-protocol + cursor.com changelog（SDK permissions.json）；证实阶段 02 移除 `CURSOR_MCP_AUTORUN_HINT` 的理由成立：mcp.json 内确无可核实的文件级触发语义 |
+| U4 | Claude Code managed settings 路径 | macOS：`/Library/Application Support/ClaudeCode/managed-settings.json`；Linux/WSL：`/etc/claude-code/managed-settings.json`；Windows：`C:\Program Files\ClaudeCode\managed-settings.json`。注：第三方资料存在 `/etc/claude/managed-settings.json` 写法，以官方页为准并记录差异 | **已核实** | https://docs.claude.com/en/docs/claude-code/admin-setup （官方）；系统路径在常规扫描根之外，无检测器影响 |
+| U5 | MCP registry server.json 官方 schema | `$schema` = `https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json`；`remotes` 条目 type 为 `streamable-http`/`sse`（SSE 已弃用）；registry server.json 是**发布清单而非客户端配置**——边界与阶段 00 结论一致 | **已核实** | https://modelcontextprotocol.io/registry/remote-servers |
+| U6 | SARIF schema 文件下载与 OASIS 许可 | 直连下载被本地代理拦截（502/56）；schema 结构经三个独立来源交叉确认（github/codeql-action 内置副本 110KB、pkg.go.dev sarif 包常量、多个独立项目引用同一 URL）；**离线固定副本推迟至阶段 06 实现 SARIF 时下载并以 vendored 副本校验 SHA-256**；OASIS 许可条款（RM 公开规范许可）允许实现引用 | **部分完成（有明确后续动作）** | https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json （官方固定 URL 不变） |
+
+**对规则计划的影响**：CLAUDE_MCP_JSON_PLAINTEXT_URL 与 CODEX_MCP_PLAINTEXT_URL 由 CONSERVATIVE_ASSUMPTION 升级 VERIFIED；新增 CODEX_APPROVAL_POLICY_UNTRUSTED（low，VERIFIED，官方明示停用值）；U3 证实 Cursor auto-run 主题保持在文档提示层，不做文件级规则。详见 rule-plan.md 对应行。

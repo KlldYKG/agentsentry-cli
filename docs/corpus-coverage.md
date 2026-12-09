@@ -15,10 +15,11 @@
 | CLAUDE_OVERBROAD_BASH_ALLOW | claude_code | ai_config | VERIFIED | `positive/claude_code/CLAUDE_OVERBROAD_BASH_ALLOW` | `negative/claude_code/CLAUDE_OVERBROAD_BASH_ALLOW` | — |
 | CLAUDE_SETTINGS_LOCAL_COMMITTED | claude_code | ai_config | CONSERVATIVE_ASSUMPTION | `positive/claude_code/CLAUDE_SETTINGS_LOCAL_COMMITTED` | `negative/claude_code/CLAUDE_SETTINGS_LOCAL_COMMITTED` | — |
 | CODEX_APPROVAL_POLICY_NEVER | codex | ai_config | VERIFIED | `positive/codex/CODEX_APPROVAL_POLICY_NEVER` | `negative/codex/CODEX_APPROVAL_POLICY_NEVER` | — |
+| CODEX_APPROVAL_POLICY_UNTRUSTED | codex | ai_config | VERIFIED | `positive/codex/CODEX_APPROVAL_POLICY_UNTRUSTED` | `negative/codex/CODEX_APPROVAL_POLICY_UNTRUSTED` | — |
 | CODEX_AUTO_APPROVAL_REVIEWER | codex | ai_config | CONSERVATIVE_ASSUMPTION | `positive/codex/CODEX_AUTO_APPROVAL_REVIEWER` | `negative/codex/CODEX_AUTO_APPROVAL_REVIEWER` | — |
 | CODEX_BROAD_WRITABLE_ROOTS | codex | ai_config | CONSERVATIVE_ASSUMPTION | `positive/codex/CODEX_BROAD_WRITABLE_ROOTS` | `negative/codex/CODEX_BROAD_WRITABLE_ROOTS` | — |
 | CODEX_BYPASS_APPROVALS_SANDBOX | codex | ai_config | VERIFIED | `positive/codex/CODEX_BYPASS_APPROVALS_SANDBOX` | `negative/codex/CODEX_BYPASS_APPROVALS_SANDBOX` | — |
-| CODEX_MCP_PLAINTEXT_URL | codex | ai_config | CONSERVATIVE_ASSUMPTION | `positive/codex/CODEX_MCP_PLAINTEXT_URL` | `negative/codex/CODEX_MCP_PLAINTEXT_URL` | — |
+| CODEX_MCP_PLAINTEXT_URL | codex | ai_config | VERIFIED | `positive/codex/CODEX_MCP_PLAINTEXT_URL` | `negative/codex/CODEX_MCP_PLAINTEXT_URL` | — |
 | CODEX_NETWORK_ACCESS_OPEN | codex | ai_config | VERIFIED | `positive/codex/CODEX_NETWORK_ACCESS_OPEN` | `negative/codex/CODEX_NETWORK_ACCESS_OPEN` | — |
 | CODEX_SANDBOX_FULL_ACCESS | codex | ai_config | VERIFIED | `positive/codex/CODEX_SANDBOX_FULL_ACCESS` | `negative/codex/CODEX_SANDBOX_FULL_ACCESS` | — |
 | CURSOR_MCP_ENV_SECRET | cursor | ai_config | VERIFIED | `positive/cursor/CURSOR_MCP_ENV_SECRET` | `negative/cursor/CURSOR_MCP_ENV_SECRET` | — |

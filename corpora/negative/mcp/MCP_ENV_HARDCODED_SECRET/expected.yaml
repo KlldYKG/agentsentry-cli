@@ -2,3 +2,6 @@ case_id: mcp_MCP_ENV_HARDCODED_SECRET_neg
 kind: negative
 description: ${env:} 插值不触发
 target_rule_id: MCP_ENV_HARDCODED_SECRET
+allowed:
+- rule_id: SECRETS_GITHUB_TOKEN
+  path: mcp.json

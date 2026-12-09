@@ -1,0 +1,6 @@
+case_id: codex_CODEX_APPROVAL_POLICY_UNTRUSTED_pos
+kind: positive
+description: approval_policy 为官方已停用的 untrusted 值
+required:
+- rule_id: CODEX_APPROVAL_POLICY_UNTRUSTED
+  path: .codex/config.toml
