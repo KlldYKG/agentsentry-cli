@@ -1,19 +1,22 @@
 # 00-decision.md — AgentSentry v0.1 决策冻结
 
-> 版本：v1.0（2026-12-09）
-> **状态：READY_FOR_REVIEW**
-> （本文件由项目所有者将上方状态改为 `APPROVED` 后，方可进入阶段 01。执行助手不得代替所有者写 APPROVED。）
+> 版本：v1.1（2026-12-09，按所有者审批意见修订 Q1–Q5 口径）
+> **状态：APPROVED（2026-12-09，由项目所有者亲自批准）**
+> 审批基线：commit `f6cb967`（需求文档 7221f36 + 验收报告回填 f6cb967，HEAD 当时为 f6cb967，工作区干净）。
+> **本批准不构成任何公开发布授权**：公开仓库、GitHub Release、PyPI 发布前必须由所有者单独输入"确认公开发布"。
 
 ## 1. 冻结项
 
 | 项 | 冻结值 | 说明 |
 |---|---|---|
 | 项目名 / PyPI 包名 | **`agentsentry-cli`** | 暂定名 `agentsentry` 经查重已占用（PyPI nitindig 包 + 多个 GitHub 同名项目），按方案预设规则启用备选名；PyPI 可用性已于 2026-12-09 经官方 API 核实（见 00-research.md 第 6 节） |
-| CLI 命令名 | `agentsentry-cli`（建议值，见 Q2） | 保守选择，避免与已占用的 PyPI `agentsentry` 包命令冲突 |
-| 作者（AUTHOR_NAME） | **待所有者填写**（Q1） | 用于 LICENSE 与包元数据；未确认前所有发布动作阻塞 |
+| CLI 命令名 | **`agentsentry-cli`**（Q2，已冻结） | 唯一命令名，不提供 `agentsentry` 别名，避免与已占用的 PyPI `agentsentry` 包命令冲突 |
+| Python 导入包名 | `agentsentry`（Q5 决议，不变） | 源码目录 `src/agentsentry/`；导入包名与 CLI 命令名分离 |
+| 配置文件名 | `.agentsentry.toml`（不变） | 忽略/基线配置 |
+| 作者（AUTHOR_NAME） | **PENDING_OWNER**（Q1，延期决议） | 最迟在阶段 10 发布准备前由所有者本人确认；阶段 01 包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞阶段 01–06，但**阻塞 LICENSE 定稿和发布** |
 | Python 版本 | 3.11 为默认，兼容 3.11 / 3.12 | CI 四组：ubuntu/windows × 3.11/3.12 |
 | 许可证 | MIT | 与方案一致 |
-| 仓库 Owner（GITHUB_OWNER） | 阶段 07 前填写（Q3） | 阶段 00–06 不依赖 |
+| 仓库 Owner（GITHUB_OWNER） | **PENDING_OWNER**（Q3，延期决议） | 最迟在阶段 07 开始前由所有者本人提供；不阻塞阶段 01–06 |
 | 首版范围 | 00-requirements.md 第 4 节五项能力 | 不扩大、不缩减 |
 | Non-goals | 00-requirements.md 第 6 节 | 与 v0.1 范围无冲突（已核对） |
 
@@ -56,12 +59,14 @@
 
 阶段失败时使用执行方案第四部分末尾的"通用阶段修复提示词"，不降低指标、不删困难样本、不绕过门禁。
 
-## 5. 待所有者确认的问题（冻结前必须答复）
+## 5. 所有者决议记录（原"待确认问题"已于 2026-12-09 审批时答复）
 
-| # | 问题 | 建议默认 |
+| # | 决议 | 状态 |
 |---|---|---|
-| Q1 | AUTHOR_NAME（用于 LICENSE 与包元数据）：请打字确认姓名或昵称 | 待填写 |
-| Q2 | CLI 命令名：`agentsentry-cli`（保守，零冲突）还是 `agentsentry`（简洁，但与已存在的 PyPI agentsentry 包命令冲突风险）？ | `agentsentry-cli` |
-| Q3 | GITHUB_OWNER：请打字确认 GitHub 用户名/组织名（阶段 07 前提供即可，不影响 01–06） | 待填写 |
-| Q4 | 本地工作目录定于 `WorkBuddy/spaces/2026_11_16_09-23-11/agentsentry/`，是否接受？后续阶段均在此目录执行 | 是 |
-| Q5 | 项目名冻结为 `agentsentry-cli` 是否接受？（方案规定冲突时直接使用该备选名，此处按协作纪律再次确认） | 是 |
+| Q1 | AUTHOR_NAME 不代为猜测公开署名，暂记 PENDING_OWNER；最迟阶段 10 发布准备前确认；包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞 01–06，阻塞 LICENSE 定稿和发布 | 延期（有期限） |
+| Q2 | CLI 命令名冻结为 `agentsentry-cli`，不提供别名 | 已冻结 |
+| Q3 | GITHUB_OWNER 延期，最迟阶段 07 开始前提供 | 延期（有期限） |
+| Q4 | 工作目录接受：`C:\Users\xzcac\WorkBuddy\spaces\2026_11_16_09-23-11\agentsentry\` | 已冻结 |
+| Q5 | 项目名接受冻结为 `agentsentry-cli`；Python 导入包仍用 `agentsentry`，配置文件仍为 `.agentsentry.toml` | 已冻结 |
+
+审批附加指示（阶段 01 起生效）：验收基线使用父提交 `f6cb967`，不再追加自引用提交；阶段 01 命令契约统一为 `agentsentry-cli`（如 `agentsentry-cli scan`、`agentsentry-cli --help`）；U1–U6 不得写成已核实事实，相关高风险规则须等待复验。
