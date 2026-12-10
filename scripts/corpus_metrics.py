@@ -303,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output")
     parser.add_argument("--coverage-md")
     parser.add_argument("--corpus-version", default="0")
-    parser.add_argument("--scanner-version", default="0.1.0.dev0")
+    parser.add_argument("--scanner-version", default="0.1.0")
     parser.add_argument("--enforce", action="store_true", help="exit 1 when redlines are unmet")
     parser.add_argument(
         "--category",

@@ -27,7 +27,7 @@ __all__ = [
     "RuleMetadata",
     "ScanResult",
 ]
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 # Populate the default registry: secret detectors (stage 04) + AI-config
 # detectors (stage 05).

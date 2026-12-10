@@ -27,7 +27,7 @@
   {
     "name": "long_line_no_redo_and_detects",
     "ok": true,
-    "detail": "exit=0 hit=True dur_ms=163"
+    "detail": "exit=0 hit=True dur_ms=153"
   },
   {
     "name": "corrupted_baseline_exit_2",

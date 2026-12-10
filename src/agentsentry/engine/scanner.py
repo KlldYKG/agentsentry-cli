@@ -138,7 +138,7 @@ def scan(
         "symlink_skipped": walk.skipped.get("symlink_file", 0) + walk.skipped.get("symlink_dir", 0),
         "suppressed_by_ignore_rules": suppressed_by_ignore_rules,
         "detectors_run": len(detectors),
-        "engine_version": "0.1.0.dev0",
+        "engine_version": "0.1.0",
     }
     return ScanResult(
         findings=tuple(kept),
