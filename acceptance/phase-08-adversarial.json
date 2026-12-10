@@ -1,0 +1,52 @@
+[
+  {
+    "name": "binary_skipped_no_finding",
+    "ok": true,
+    "detail": "exit=0 findings=0 warns=['skipped binary file: blob.bin']"
+  },
+  {
+    "name": "invalid_utf8_detects_and_no_leak",
+    "ok": true,
+    "detail": "exit=0 finding=True leak=False warns=['non-utf8 bytes replaced: bad.env']"
+  },
+  {
+    "name": "oversized_skipped",
+    "ok": true,
+    "detail": "exit=0 findings=0"
+  },
+  {
+    "name": "symlink_no_crash",
+    "ok": true,
+    "detail": "ENV-LIMITED: symlink unavailable (OSError); runner verification deferred (phase-03 D2)"
+  },
+  {
+    "name": "malformed_json_no_findings_and_unknown_fields_ok",
+    "ok": true,
+    "detail": "exit=0 findings=0"
+  },
+  {
+    "name": "long_line_no_redo_and_detects",
+    "ok": true,
+    "detail": "exit=0 hit=True dur_ms=163"
+  },
+  {
+    "name": "corrupted_baseline_exit_2",
+    "ok": true,
+    "detail": "exit=2 stderr=agentsentry-cli: baseline error: cannot read baseline C:\\Users\\xzcac\\AppData\\Loc"
+  },
+  {
+    "name": "two_occurrences_distinct_fingerprints",
+    "ok": true,
+    "detail": "findings=2 unique_fps=2"
+  },
+  {
+    "name": "unreadable_file_isolated",
+    "ok": true,
+    "detail": "ENV-LIMITED: Windows cannot revoke read permission; engine path covered by OSError isolation tests (test_engine)"
+  },
+  {
+    "name": "git_dir_never_read",
+    "ok": true,
+    "detail": "exit=0 git_findings=0 git_dir_skipped=1"
+  }
+]

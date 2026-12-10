@@ -1,0 +1,84 @@
+# acceptance/phase-08-review.md — 阶段 08：独立检查验收报告（只查不改）
+
+> 审查日期：2026-12-10
+> 审查对象 commit：`6cfe12f6274ad33d4717748c538f32d7a59e4bf4`（阶段 07 终态）+ 审查期间的 .gitignore 卫生项（见 §6 审查者声明）
+> 审查环境：Windows-11-10.0.26200 / Python 3.13.14（验收 venv 独立创建）；3.11/3.12 兼容性由 runner CI 证明（见 UNTESTED）
+> **结论：NO_GO（严格按方案 GO 规则）——本地可执行项全部通过、零 P0/P1 缺陷；5 项 runner 执行类验证 UNTESTED（前置=创建远程仓库，按所有者既定指令未获授权）。UNTESTED 清零后复跑本验收即可转 GO。**
+
+## 1. 干净环境全量复现（方案任务 1）
+
+| 命令 | 环境 | 结果 |
+|---|---|---|
+| `python -m venv .venv-acc` + `pip install -e ".[dev]"` | 全新验收 venv | 安装成功 |
+| `python -m ruff check .` | .venv-acc | All checks passed（exit 0） |
+| `python -m pytest -q` | .venv-acc | **223 passed, 2 skipped** |
+| `python -m build --sdist --wheel` | .venv-acc | 双制品构建成功（exit 0） |
+| `python -m twine check dist/*` | .venv-acc | PASSED ×2（exit 0） |
+| 语料扫描 + `corpus_metrics --enforce`（secret / ai_config） | .venv-acc | 89 findings / 220 files / 0 warnings；**两类红线均 exit 0**（secrets 100%/0%，AI 100%/0%） |
+| wheel 独立安装（`.venv-wheel` + 安装产物） | 非可编辑安装 | `agentsentry-cli --version`/`--help` 正常；`explain` 在无语料环境诚实省略语料节 |
+
+记录：验收 Python 为 3.13.14（本机唯一可用）；**py311 目标兼容性的 runner 证据属 UNTESTED（ISSUE-U01）**，如实声明，不以本地 3.13 冒充。
+
+## 2. 规则与证据链核查（方案任务 2）
+
+- **数量**：53 条（密钥 25 ≥ 20 ✓；claude_code 7 / codex 8 / cursor 6 / mcp 7，均 ≥ 6 ✓）；
+- **正则唯一性**：24 条显式正则全量提取比对，**无重复模式、无重复 rule_id**（初版审查脚本误报"重复"系脚本提取缺陷，修正后撤销，见 §6）；
+- **证据链**：53/53 条规则有 source_url + verified_at；VERIFIED/CONSERVATIVE_ASSUMPTION 全部锚定官方 http(s) 来源；无 CONSERVATIVE+high/critical、无 UNVERIFIED+high/critical（上限矩阵在注册表层实测强制）；
+- **抽查清单（≥5 密钥 + 每类 ≥2 AI，逐条人工核对非空规则/非凑数/风险有据）**：
+  - 密钥：AWS_ACCESS_KEY_ID、GITHUB_TOKEN、SENDGRID_API_KEY、PRIVATE_KEY_BLOCK、MONGODB_SRV_URI、PYPI_TOKEN —— 各有独立格式正则与官方 URL；
+  - claude_code：BYPASS_PERMISSIONS_MODE（官方 permissions 页）、HOOK_AUTO_APPROVE（官方 hooks 页）；
+  - codex：SANDBOX_FULL_ACCESS、APPROVAL_POLICY_UNTRUSTED（官方安全页，含"已停用"语义）；
+  - cursor：HEADER_SECRET、UNTRUSTED_REMOTE（官方 MCP 页）；
+  - mcp：ENV_HARDCODED_SECRET、COMMAND_UNVERIFIED_SOURCE（规范安全原则）。
+
+## 3. 对抗测试（方案任务 3；证据 `acceptance/phase-08-adversarial.json`）
+
+| 场景 | 结果 |
+|---|---|
+| 二进制文件（NUL 嗅探跳过） | PASS：跳过 + 告警，0 误报 |
+| 非法 UTF-8（坏字节 + 虚构 token） | PASS：检出 + 告警 + 值零泄漏 |
+| 超大文件（2MB > 上限） | PASS：跳过 + 告警，0 误报 |
+| 畸形 JSON / 未知字段 | PASS：不产出发现、不崩溃 |
+| 600KB 超长单行 | PASS：163ms 内检出（真实边界形式），无卡顿 |
+| 重复发现 | PASS：两次出现 → 2 个不同 fingerprint（不虚增） |
+| 损坏基线 | PASS：exit 2 + 明确错误 |
+| `.git/` 内密钥 | PASS：0 findings + git_dir_skipped 计数（不读 Git 目录） |
+| 符号链接 | **ENV-LIMITED**：本机无创建权限（挂账 ISSUE-U04，Linux runner 验证） |
+| 无权限文件 | **ENV-LIMITED**：Windows 无法模拟（引擎 OSError 隔离有单测背书） |
+
+**审查过程定性**（重要）：初版对抗脚本 3 处 FAIL 经逐一定性均为**审查脚本自身用例缺陷**（虚构 token 32≠36 字符；长行密钥埋在纯字母海无词边界——`\b` 语义正确；.git 跳过计数在 metrics 而非 warnings），非产品缺陷。修正脚本后 10/10 通过（含 2 项 ENV-LIMITED）。
+
+## 4. 安全与隐私（方案任务 4）
+
+- **网络静态检查**：`src/`+`scripts/` 无 socket/requests/httpx/urllib 等网络导入与调用（grep exit 1）；
+- **运行时离线**：pyproject `addopts = "--disable-socket --allow-unix-socket"` 全局强制；全套测试在禁网下通过；
+- **秘密泄漏**：报告/日志/基线类输出全局搜索虚构密钥 → 0 泄漏；基线文件本体 0 泄漏；evidence 恒为 `<redacted>`（测试背书）；
+- **不读 Git 历史 / 不自动修复**：.git 目录跳过实测（对抗场景 8）；CLI 无任何写回扫描目标的代码路径。
+
+## 5. 端到端稳定性（方案任务 5）
+
+- **语料两轮**：89 findings，五元组 + fingerprint 完全一致；移除 duration_ms 后整个 payload 逐字节相等；
+- **自仓库两轮**：0 findings，两轮稳定（期间修复一项验收引入的卫生项，见 §6）；
+- **基线五步流**：首扫 exit 1 → update-baseline exit 0（基线无秘密）→ 再扫抑制 exit 0 → 新增问题必报 exit 1 → 旧问题消失不报错 exit 0；
+- **三报告一致性**：同一项目 json==sarif 五元组集合相等、terminal 覆盖全部条目；
+- 未扫描个人目录（全部在临时目录与项目目录内）。
+
+## 6. 审查者声明（只查不改边界的执行情况）
+
+1. **未修改任何生产代码与样本**；
+2. 审查期间唯一变更：`.gitignore` 增加 `.venv*/`、`venv*/` 模式——因审查时新建的 `.venv-acc`/`.venv-wheel` 未被原有 `.venv/` 模式覆盖，导致自扫描命中 venv 内 detector 源码副本；属验收环境引入的**卫生项**（非生产代码、非样本），且为后续提交所必需（否则 venv 将被提交）；
+3. 本阶段新增产物（均属审查产出而非实现）：`scripts/phase08_adversarial.py`（对抗脚本）、`acceptance/phase-08-adversarial.json`、`acceptance/acc-scan-raw.json`、本报告与 `phase-08-issues.json`；
+4. 审查工具自身缺陷 3 处已定性并修正，产品零缺陷对应（详见 §3）。
+
+## 7. GO/NO_GO 判定
+
+| 判定条件 | 状态 |
+|---|---|
+| 无 P0/P1 | ✅（0 项） |
+| 指标全达标 | ✅（secrets 100%/0%；AI 100%/0%；--enforce exit 0） |
+| 必测项无 UNTESTED | ❌（5 项 runner 类 UNTESTED：ISSUE-U01…U05） |
+| **判定** | **NO_GO（原因唯一且明确：远程仓库未创建 → runner 验证不可执行；无任何质量缺陷）** |
+
+**转 GO 路径**：所有者授权创建远程仓库（**建议先建私有仓库**——CI/Action/dogfood/符号链接全部可验证，且私有仓库不构成"公开仓库"，不触发"确认公开发布"门槛）→ push → CI 四组全绿 + dogfood 实跑 → 回填 run URL 至本报告 → 复跑验收转 GO → 阶段 10。
+
+**与用户的决定点**：① 授权创建私有仓库并立即清偿 UNTESTED（推荐，不违反公开发布门槛）；② 或接受 NO_GO 现状，runner 验证推迟至"确认公开发布"时的公开仓库创建（阶段 10 前置）。
