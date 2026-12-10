@@ -78,8 +78,17 @@ jobs:
 
       - name: SARIF output validates against official OASIS schema
         shell: bash
+        # 注：语料夹具按设计包含 critical 级正样本（私钥块等 7 条 critical 规则），
+        # 按冻结契约 "exit 1 = 发现达到阈值" 扫描必然退出 1——本步骤目的仅是
+        # 产出 SARIF 供官方 schema 校验，阈值门禁由上方 --enforce 红线步骤承担，
+        # 故此处显式容忍退出码 0/1，其余退出码仍失败。
         run: |
-          agentsentry-cli scan corpora --format sarif --output acceptance/ci-report.sarif --fail-on critical
+          scan_rc=0
+          agentsentry-cli scan corpora --format sarif --output acceptance/ci-report.sarif --fail-on critical || scan_rc=$?
+          if [ "$scan_rc" -ne 0 ] && [ "$scan_rc" -ne 1 ]; then
+            echo "unexpected scan exit code: $scan_rc"
+            exit 2
+          fi
           python - << 'PYEOF'
           import json
           import sys
