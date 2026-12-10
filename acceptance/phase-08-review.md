@@ -101,6 +101,14 @@
 - **修复**：① 14 处 lint 违规全部按标准修复（拆分多语句、删除 2 处无操作死代码），未排除任何检查、未降低标准；② 新增 `tests/test_repo_hygiene.py`（ruff 零违规 + scripts 全脚本可编译）作为 pytest 强制回归，杜绝"跑 pytest 漏 ruff"的盲区复现；③ 本地复跑：**ruff 全过、pytest 225 passed + 2 skipped**。
 - **状态**：已提交并推送（fix 提交），CI #2 复跑待回填。
 
-### 8.2 复跑结果回填
+### 8.2 CI #2 复跑结果与第二个发现（ISSUE-P02，级别 P2）
 
-- CI #2：**待回填**（push 后自动触发）。
+- **CI #2**（fec1384）：ruff 步骤 ✅ 全过；pytest 226 中 **1 失败**——`test_end_to_end_scan_corpora_redlines`：`CLAUDE_ENV_READABLE never fired on corpus`（ubuntu py3.11；其余三组同因）。
+- **根因**：仓库根 `.gitignore:31` 的 `.env` 规则把 2 个语料夹具（ENV_READABLE 案例的 positive/negative `.env`）排除在仓库外；另有 3 个 COMMITTED 负案例配置文件被案例级 `.gitignore` 夹具（扫描器语义所依赖，属设计）排除。**本地测试靠磁盘残留文件通过，CI 干净 checkout 文件缺失**——这正是 runner 验证的核心价值：本地环境掩盖了仓库完整性缺陷。产品检测器代码本身无缺陷。
+- **修复**：① 根 `.gitignore` 增加 `!corpora/**/.env` 例外（注释说明缘由，仅限语料范围，不削弱根级 `.env` 防误提交保护）；② 3 个案例级忽略的夹具 `git add -f` 强制跟踪（gitignore 只拦未跟踪文件，已跟踪文件不受影响，扫描器语义不变）；③ 新增回归测试 `test_corpus_fixtures_all_tracked`（corpora/ 磁盘文件 ⊆ git ls-files，本地 pytest 即可发现此类缺失）；④ 修复后 corpora/ 磁盘 220 = git 跟踪 220；本地 **pytest 226 passed + 2 skipped、ruff 全过**。
+- **Dogfood #2**：✅ 通过（15s）。
+- **状态**：修复提交已推送，CI #3 复跑待回填。
+
+### 8.3 CI #3 复跑结果回填
+
+- CI #3：**待回填**（push 后自动触发）。

@@ -36,3 +36,32 @@ def test_all_scripts_compile() -> None:
     for script in scripts:
         # 语法错误时 py_compile 抛异常，测试失败并指明文件
         py_compile.compile(str(script), doraise=True)
+
+
+def test_corpus_fixtures_all_tracked() -> None:
+    """corpora/ 下每个磁盘文件必须被 git 跟踪（阶段 08 CI 教训回归）。
+
+    背景：仓库 .gitignore 的 `.env` 规则曾把 5 个语料夹具排除在仓库外——
+    本地测试靠磁盘残留文件通过，CI 干净 checkout 缺文件导致
+    CLAUDE_ENV_READABLE 端到端红线测试失败。本测试确保这类缺失
+    在本地 pytest 阶段即被发现。
+    """
+    tracked = subprocess.run(
+        ["git", "ls-files", "corpora"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    ).stdout.splitlines()
+    tracked_set = set(tracked)
+    on_disk = {
+        p.relative_to(REPO_ROOT).as_posix()
+        for p in (REPO_ROOT / "corpora").rglob("*")
+        if p.is_file()
+    }
+    missing = sorted(on_disk - tracked_set)
+    assert not missing, (
+        "corpus fixture files exist on disk but are NOT tracked by git "
+        f"(CI clean checkout would miss them): {missing}"
+    )

@@ -32,6 +32,10 @@ baseline.local.json
 .env.*
 !.env.template
 
+# 语料夹具必须入库（阶段 08 CI 教训：.env 例外曾导致 CI 干净 checkout 缺文件，
+# 跨文件规则 CLAUDE_ENV_READABLE 在 runner 上无法触发。仅限 corpora/ 范围。）
+!corpora/**/.env
+
 # 编辑器/系统
 .idea/
 .vscode/
