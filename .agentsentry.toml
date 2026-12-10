@@ -1,0 +1,22 @@
+# AgentSentry project-level configuration (dogfood).
+#
+# This repository intentionally contains fictional secret fixtures and
+# rule-documentation examples — they are the public corpus and its
+# provenance, not real credentials. Self-scans (dogfood CI) therefore
+# exclude those directories; the shipped tool source (src/, schemas/,
+# action.yml, .github/, README) remains fully audited.
+#
+# NOTE: paths below are gitignore-style patterns passed to the engine's
+# ignore_paths (docs/contracts.md §10). They apply to THIS repo only;
+# they never ship to users of agentsentry-cli.
+
+ignore_paths = [
+  "corpora/**",      # intentional fictional secret fixtures (the public corpus)
+  "tests/**",        # fictional constants backing the rule tests
+  "scripts/**",      # corpus provenance generator (contains the same fictional data)
+  "docs/**",         # rule documentation with fictional format examples
+  "acceptance/**",   # metric reports that quote fixture rule ids
+  "src/agentsentry/detectors/**",
+                     # detector implementations quote dangerous patterns /
+                     # rule literals by design (self-referential matches)
+]

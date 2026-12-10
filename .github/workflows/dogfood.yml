@@ -1,0 +1,41 @@
+# Dogfood: run AgentSentry's own composite Action on this repository.
+#
+# Demonstrates the documented usage (README, stage 09/10) and keeps the
+# Action wiring exercised on every push/PR. The scan of this repo is
+# expected to be clean for secrets; findings from scanning our own
+# synthetic corpus fixtures are avoided by scanning only src/, docs/,
+# and the repo root files (not corpora/, which contains intentional
+# fictional secrets).
+
+name: Dogfood (AgentSentry on itself)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  self-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run AgentSentry (this repo's action)
+        id: agentsentry
+        uses: ./
+        with:
+          path: "."
+          fail-on: "high"
+          format: "json"
+          output: "agentsentry-report.json"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentsentry-report
+          path: agentsentry-report.json

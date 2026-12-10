@@ -1,0 +1,117 @@
+# AgentSentry — GitHub Action (composite).
+#
+# Runs the AgentSentry audit inside your workflow: AI coding tool config
+# risks (Claude Code / Codex / Cursor / MCP) + suspected secrets, fully
+# offline and report-only. Never executes commands found in audited
+# configs; never reads .git history; evidence is always <redacted>.
+#
+# Exit code semantics (docs/contracts.md §5):
+#   0 = scan finished below threshold
+#   1 = scan finished, findings reached the fail-on threshold
+#   2 = runtime/config error
+#
+# Note: pull_request_target is intentionally NOT used (GitHub tightened
+# pull_request_target defaults for public repos in Dec 2026); use
+# pull_request + this action.
+
+name: "AgentSentry"
+description: >-
+  Local security audit for AI coding tool configs (Claude Code, Codex,
+  Cursor, MCP) and suspected secrets. Offline, report-only, evidence
+  redacted by default.
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  path:
+    description: "Directory to scan (relative to the workspace)."
+    required: false
+    default: "."
+  fail-on:
+    description: >-
+      Lowest severity that makes the action fail:
+      none | low | medium | high | critical. Note: 'none' means ANY finding
+      fails. UNVERIFIED/CONSERVATIVE_ASSUMPTION rules never block.
+    required: false
+    default: "high"
+  format:
+    description: "Report format: terminal | json | sarif."
+    required: false
+    default: "sarif"
+  output:
+    description: >-
+      Write the report to this file (relative to the workspace). Leave
+      empty to print to the job log.
+    required: false
+    default: ""
+  baseline:
+    description: "Baseline file with fingerprints of known/accepted findings."
+    required: false
+    default: ""
+  max-file-bytes:
+    description: "Skip files larger than this size in bytes."
+    required: false
+    default: "1048576"
+
+outputs:
+  findings:
+    description: "Number of reported findings (after baseline suppression)."
+    value: ${{ steps.scan.outputs.findings }}
+  report-file:
+    description: "Path of the written report file (empty when not requested)."
+    value: ${{ steps.scan.outputs.report-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install AgentSentry from this action's repository
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install "${{ github.action_path }}"
+
+    - name: Run AgentSentry scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_MAX_FILE_BYTES: ${{ inputs.max-file-bytes }}
+      run: |
+        set -e
+        ARGS=()
+        ARGS+=("$GITHUB_WORKSPACE/${INPUT_PATH}")
+        ARGS+=("--fail-on" "${INPUT_FAIL_ON}")
+        ARGS+=("--format" "${INPUT_FORMAT}")
+        if [ -n "${INPUT_OUTPUT}" ]; then
+          ARGS+=("--output" "$GITHUB_WORKSPACE/${INPUT_OUTPUT}")
+        fi
+        if [ -n "${INPUT_BASELINE}" ]; then
+          ARGS+=("--baseline" "$GITHUB_WORKSPACE/${INPUT_BASELINE}")
+        fi
+        ARGS+=("--max-file-bytes" "${INPUT_MAX_FILE_BYTES}")
+        set +e
+        agentsentry-cli scan "${ARGS[@]}"
+        EXIT_CODE=$?
+        set -e
+        # findings count for the outputs (from JSON when available, else log)
+        FINDINGS=0
+        REPORT_FILE=""
+        if [ -n "${INPUT_OUTPUT}" ]; then
+          REPORT_FILE="${INPUT_OUTPUT}"
+          if [ "${INPUT_FORMAT}" = "json" ] || [ "${INPUT_FORMAT}" = "sarif" ]; then
+            FINDINGS=$(python -c "import json,sys; doc=json.load(open(sys.argv[1],encoding='utf-8')); print(len(doc['findings']) if sys.argv[2]=='json' else len(doc['runs'][0]['results']))" "$GITHUB_WORKSPACE/${INPUT_OUTPUT}" "${INPUT_FORMAT}")
+          fi
+        fi
+        echo "findings=${FINDINGS}" >> "$GITHUB_OUTPUT"
+        echo "report-file=${REPORT_FILE}" >> "$GITHUB_OUTPUT"
+        exit ${EXIT_CODE}
