@@ -17,7 +17,7 @@
 | 作者（AUTHOR_NAME） | **PENDING_OWNER**（Q1，延期决议） | 最迟在阶段 10 发布准备前由所有者本人确认；阶段 01 包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞阶段 01–06，但**阻塞 LICENSE 定稿和发布** |
 | Python 版本 | 3.11 为默认，兼容 3.11 / 3.12 | CI 四组：ubuntu/windows × 3.11/3.12 |
 | 许可证 | MIT | 与方案一致 |
-| 仓库 Owner（GITHUB_OWNER） | **PENDING_OWNER**（Q3，延期决议） | 最迟在阶段 07 开始前由所有者本人提供；不阻塞阶段 01–06 |
+| 仓库 Owner（GITHUB_OWNER） | **`KlldYKG`**（Q3，2026-12-10 确认） | 所有者本人确认的个人 GitHub 账号（与 agent-acceptance 同账号）；阶段 07 Action/CI、阶段 10 发布物料均以此为准 |
 | 首版范围 | 00-requirements.md 第 4 节五项能力 + 第 4.1 节 P0-1/P0-2 差异化增强 | 不扩大、不缩减；P1 跨文件风险链暂缓至 v0.2 |
 | Non-goals | 00-requirements.md 第 6 节 | 与 v0.1 范围无冲突（已核对） |
 
@@ -66,7 +66,7 @@
 |---|---|---|
 | Q1 | AUTHOR_NAME 不代为猜测公开署名，暂记 PENDING_OWNER；最迟阶段 10 发布准备前确认；包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞 01–06，阻塞 LICENSE 定稿和发布 | 延期（有期限） |
 | Q2 | CLI 命令名冻结为 `agentsentry-cli`，不提供别名 | 已冻结 |
-| Q3 | GITHUB_OWNER 延期，最迟阶段 07 开始前提供 | 延期（有期限） |
+| Q3 | GITHUB_OWNER = `KlldYKG`（2026-12-10 所有者确认；取值经 GitHub 连接器程序化读取当前认证账号 login，由所有者选择确认）。用于阶段 07 Action/CI 与阶段 10 发布物料；仓库实际创建仍以创建时为准 | **已冻结** |
 | Q4 | 工作目录接受：`C:\Users\xzcac\WorkBuddy\spaces\2026_11_16_09-23-11\agentsentry\` | 已冻结 |
 | Q5 | 项目名接受冻结为 `agentsentry-cli`；Python 导入包仍用 `agentsentry`，配置文件仍为 `.agentsentry.toml` | 已冻结 |
 
