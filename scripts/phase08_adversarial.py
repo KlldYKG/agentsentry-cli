@@ -41,7 +41,8 @@ def main() -> int:
         root = Path(td)
 
         # 1) 二进制文件（含 NUL 字节）
-        d = root / "bin"; d.mkdir()
+        d = root / "bin"
+        d.mkdir()
         (d / "blob.bin").write_bytes(b"AKIAIOSFODNN7EXAMPLE\x00\x01\x02more")
         code, payload = scan_dir(d)
         check("binary_skipped_no_finding",
@@ -51,7 +52,8 @@ def main() -> int:
               f"warns={payload.get('warnings', [])}")
 
         # 2) 非法 UTF-8（含虚构密钥字节流 + 坏字节）
-        d = root / "utf8"; d.mkdir()
+        d = root / "utf8"
+        d.mkdir()
         (d / "bad.env").write_bytes(b"TOKEN=ghp_" + b"0123456789abcdef" * 2 + b"abcd" + b"\xff\xfe\xfa")
         code, payload = scan_dir(d)
         leaks = any("ghp_0123456789abcdef0123456789abcdefabcd" in json.dumps(p) for p in [payload])
@@ -62,7 +64,8 @@ def main() -> int:
               f"exit={code} finding={has_finding} leak={leaks} warns={payload.get('warnings', [])}")
 
         # 3) 超大文件（> 1MB 默认上限，内嵌虚构密钥）
-        d = root / "big"; d.mkdir()
+        d = root / "big"
+        d.mkdir()
         big = (d / "huge.txt")
         big.write_text("AKIAIOSFODNN7EXAMPLE" + "x" * (2 * 1024 * 1024), encoding="utf-8")
         code, payload = scan_dir(d)
@@ -72,7 +75,8 @@ def main() -> int:
               f"exit={code} findings={len(payload.get('findings', []))}")
 
         # 4) 符号链接（Windows 无权限则如实标记 ENV-LIMITED）
-        d = root / "link"; d.mkdir()
+        d = root / "link"
+        d.mkdir()
         (d / "real.env").write_text("TOKEN=fictionalTokenValue0123456789x\n", encoding="utf-8")
         try:
             os.symlink(d / "real.env", d / "link.env")
@@ -87,21 +91,21 @@ def main() -> int:
             print("ENV-LIMITED symlink_no_crash :: symlink creation unavailable on this host")
 
         # 5) 畸形 JSON + 未知字段
-        d = root / "broken"; d.mkdir()
+        d = root / "broken"
+        d.mkdir()
         (d / ".cursor").mkdir()
         (d / ".cursor" / "mcp.json").write_text('{"mcpServers": {"x": {"url": "http://', encoding="utf-8")
         (d / ".claude").mkdir()
         (d / ".claude" / "settings.json").write_text('{"totally_unknown_key": 1, "permissions": {}}', encoding="utf-8")
         code, payload = scan_dir(d)
-        broke = any("broken" in f["path"] or "x" in f["path"] for f in [])
         # 畸形 JSON 不得产出 findings；未知字段不触发误报
-        urls = [f for f in payload.get("findings", []) if "PLAINTEXT" in f["rule_id"]]
         check("malformed_json_no_findings_and_unknown_fields_ok",
               code == 0 and len(payload.get("findings", [])) == 0,
               f"exit={code} findings={len(payload.get('findings', []))}")
 
         # 6) 超长单行（560KB 无换行，内嵌凭据在中间）
-        d = root / "longline"; d.mkdir()
+        d = root / "longline"
+        d.mkdir()
         marker = "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE;"
         half = "y" * (300 * 1024)
         (d / "long.md").write_text(half + marker + half, encoding="utf-8")
@@ -112,7 +116,8 @@ def main() -> int:
               f"exit={code} hit={hit} dur_ms={payload.get('metrics', {}).get('duration_ms')}")
 
         # 7) 损坏基线
-        d = root / "bl"; d.mkdir()
+        d = root / "bl"
+        d.mkdir()
         (d / "a.env").write_text("AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n", encoding="utf-8")
         bad_baseline = d / "baseline.json"
         bad_baseline.write_text('{"schema_version": "1.0", "entries": [{"fingerprint": "zzz"}', encoding="utf-8")
@@ -124,7 +129,8 @@ def main() -> int:
               f"exit={proc.returncode} stderr={proc.stderr.strip()[:80]}")
 
         # 8) 重复发现不虚增（同一文件同一行两处规则各一次；引擎 occurrence 去重路径）
-        d = root / "dup"; d.mkdir()
+        d = root / "dup"
+        d.mkdir()
         (d / "settings.json").mkdir(parents=True)  # 无 .claude 前缀——直接测重复指纹
         (d / "keys.env").write_text(
             "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n"
@@ -138,7 +144,8 @@ def main() -> int:
               f"findings={len(fps)} unique_fps={len(set(fps))}")
 
         # 9) 无权限文件（Windows readonly 属性可读——用 chmod 禁读在 Windows 上不可靠，如实标记）
-        d = root / "perm"; d.mkdir()
+        d = root / "perm"
+        d.mkdir()
         f = d / "secret.env"
         f.write_text("TOKEN=fictionalTokenValue0123456789x\n", encoding="utf-8")
         try:
@@ -152,7 +159,10 @@ def main() -> int:
                             "detail": f"simulated: {exc}"})
 
         # 10) .git 目录不被读取
-        d = root / "gitrepo"; d.mkdir(); (d / ".git").mkdir(); (d / ".git" / "objects").mkdir()
+        d = root / "gitrepo"
+        d.mkdir()
+        (d / ".git").mkdir()
+        (d / ".git" / "objects").mkdir()
         (d / ".git" / "objects" / "leak.env").write_text(
             "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n", encoding="utf-8")
         code, payload = scan_dir(d)
