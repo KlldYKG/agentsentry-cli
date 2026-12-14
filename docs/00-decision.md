@@ -14,7 +14,7 @@
 | CLI 命令名 | **`agentsentry-cli`**（Q2，已冻结） | 唯一命令名，不提供 `agentsentry` 别名，避免与已占用的 PyPI `agentsentry` 包命令冲突 |
 | Python 导入包名 | `agentsentry`（Q5 决议，不变） | 源码目录 `src/agentsentry/`；导入包名与 CLI 命令名分离 |
 | 配置文件名 | `.agentsentry.toml`（不变） | 忽略/基线配置 |
-| 作者（AUTHOR_NAME） | **PENDING_OWNER**（Q1，延期决议） | 最迟在阶段 10 发布准备前由所有者本人确认；阶段 01 包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞阶段 01–06，但**阻塞 LICENSE 定稿和发布** |
+| 作者（AUTHOR_NAME） | **`kaigeyu`**（Q1，2026-12-14 所有者打字确认） | 已定稿：LICENSE（MIT, Copyright kaigeyu）与 pyproject authors 均已落盘 |
 | Python 版本 | 3.11 为默认，兼容 3.11 / 3.12 | CI 四组：ubuntu/windows × 3.11/3.12 |
 | 许可证 | MIT | 与方案一致 |
 | 仓库 Owner（GITHUB_OWNER） | **`KlldYKG`**（Q3，2026-12-10 确认） | 所有者本人确认的个人 GitHub 账号（与 agent-acceptance 同账号）；阶段 07 Action/CI、阶段 10 发布物料均以此为准 |
@@ -64,7 +64,7 @@
 
 | # | 决议 | 状态 |
 |---|---|---|
-| Q1 | AUTHOR_NAME 不代为猜测公开署名，暂记 PENDING_OWNER；最迟阶段 10 发布准备前确认；包元数据省略 `authors` 字段，不使用虚构姓名；延期不阻塞 01–06，阻塞 LICENSE 定稿和发布 | 延期（有期限） |
+| Q1 | AUTHOR_NAME 已由所有者打字确认为 `kaigeyu`（2026-12-14）；LICENSE 与包元数据已落盘 | 已冻结 |
 | Q2 | CLI 命令名冻结为 `agentsentry-cli`，不提供别名 | 已冻结 |
 | Q3 | GITHUB_OWNER = `KlldYKG`（2026-12-10 所有者确认；取值经 GitHub 连接器程序化读取当前认证账号 login，由所有者选择确认）。用于阶段 07 Action/CI 与阶段 10 发布物料；仓库实际创建仍以创建时为准 | **已冻结** |
 | Q4 | 工作目录接受：`C:\Users\xzcac\WorkBuddy\spaces\2026_11_16_09-23-11\agentsentry\` | 已冻结 |

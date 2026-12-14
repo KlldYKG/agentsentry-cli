@@ -9,7 +9,7 @@ description = "Local security auditor for AI coding tool configs (Claude Code, C
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-# authors 字段按 Q1 决议省略（PENDING_OWNER），不使用虚构姓名；最迟阶段 10 发布准备前补充
+authors = [{ name = "kaigeyu" }]  # Q1 决议（2026-12-14 所有者打字确认）
 keywords = ["security", "secrets", "mcp", "claude-code", "codex", "cursor", "scanner"]
 classifiers = [
     "Development Status :: 3 - Alpha",
