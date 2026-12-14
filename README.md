@@ -178,7 +178,9 @@ max_file_bytes = 1048576
 ```
 
 The action is composite (no Docker), requires no extra tokens, runs fully  
-offline and passes the scan's exit code through to the step.
+offline and passes the scan's exit code through to the step. Verified live  
+from a third-party repository on ubuntu-latest and windows-latest:  
+[agentsentry-action-test](https://github.com/KlldYKG/agentsentry-action-test).
 
 ## Quality you can reproduce
 

@@ -71,3 +71,24 @@
 4. **协作纪律的红线在关键时刻起了作用**——"确认公开发布"逐字核对避免了口径模糊；AUTHOR_NAME 等所有者信息从未被代填。
 
 **挂账**：① Action `@v0.1.0` 第三方仓库测试 PR 验证（需独立测试仓库）；② Windows runner 路径实测；③ 已知局限 7 项（docs/known-limitations.md）随 v0.2 路线演进。
+
+---
+
+## 7. 挂账 ①+② 关闭——Action @v0.1.0 第三方仓库实测（2026-12-14 追加，PASSED）
+
+独立公开仓库 `KlldYKG/agentsentry-action-test`（与主仓库无共享源码，模拟真实第三方使用方），
+工作流以固定 tag `KlldYKG/agentsentry-cli@v0.1.0` 调用复合 Action，双 OS 矩阵 × 双场景：
+
+| 作业 | 断言 | ubuntu-latest | windows-latest |
+|---|---|---|---|
+| demo-scan-expect-fail（10 条虚构密钥 + Claude/Cursor 风险配置） | 步骤 outcome=failure（exit 1）＋ findings≥1 ＋ JSON 报告可解析且≥1 finding | ✅ success | ✅ success |
+| clean-scan-expect-pass（无敏感内容） | exit 0 ＋ findings==0 ＋ 报告文件写入 | ✅ success | ✅ success |
+
+- 运行证据：run #1 全部 4 作业 success，含每个 Assert 步骤 success
+  （https://github.com/KlldYKG/agentsentry-action-test/actions/runs/49284016302 ，commit `cafa804`，总耗时约 35 秒）；
+- 一次绿灯同时验证：版本 tag 解析、从 action_path pip 安装、JSON 报告输出、`findings` 输出变量、
+  退出码语义（1/0 两路径）、**Windows runner 路径处理**（`shell: bash` + `GITHUB_WORKSPACE` 拼接，挂账 ② 关闭）；
+- 本地预验证（发布态 venv）：demo exit 1 / 20 findings，clean exit 0 / 0 findings，与 CI 断言一致；
+- 偏差记录：夹具原含虚构 Slack token（`xoxb-…` 顺序序列），因 GitHub push protection 高置信模式匹配被
+  连接器扫描拦截，已从夹具移除该行（检出断言为 ≥1，不依赖该规则；主仓库 demo-project 不受影响）；
+- 挂账 ① ② 关闭。剩余挂账：仅 ③ 已知局限 7 项随 v0.2 演进（docs/known-limitations.md）。

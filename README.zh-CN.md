@@ -165,7 +165,8 @@ max_file_bytes = 1048576
 ```
 
 复合 Action（无 Docker）、无需额外 token、完全离线运行，并把扫描退出码
-透传给步骤。
+透传给步骤。已在第三方仓库于 ubuntu-latest 与 windows-latest 上实测通过：
+[agentsentry-action-test](https://github.com/KlldYKG/agentsentry-action-test)。
 
 ## 可复现的质量
 
