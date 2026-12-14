@@ -32,6 +32,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     environment: ${{ inputs.publish_pypi == true && 'pypi' || '' }}
+    # Trusted Publishing exchanges a short-lived OIDC token with PyPI, which
+    # requires the job to hold `id-token: write` (ISSUE-P04: first upload
+    # attempt failed on this missing permission; no file reached PyPI, so a
+    # re-run after this fix is safe — PyPI forbids same-name re-upload only
+    # after a file actually lands).
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
