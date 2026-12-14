@@ -1,6 +1,6 @@
 # 阶段 10 验收报告——发布准备（本地部分）
 
-> **结论：READY_FOR_RELEASE（2026-12-14）——全部本地发布物料就绪并过审要求齐备；
+> **结论：APPROVED_FOR_RELEASE（2026-12-14，所有者批准物料；公开发布动作仍等待所有者单独输入"确认公开发布"触发）——全部本地发布物料就绪；
 > 公开动作（转公开/Release/PyPI）未执行，等待所有者单独输入"确认公开发布"。**
 > 输入：阶段 09 GO（`acceptance/phase-09-final.md`）＋ 流程一/二完成
 > （AUTHOR_NAME=kaigeyu `7ed9a53`；pypi environment + PyPI pending publisher，所有者截图确认）。
