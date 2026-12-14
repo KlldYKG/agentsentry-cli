@@ -42,3 +42,32 @@
 ## 4. 边界声明
 
 本轮**未执行**：仓库转公开、tag 推送、GitHub Release、PyPI 上传。tag 推送虽技术上不构成公开（私有仓库 tag 不可见），但为保持"公开动作全部后置"的纪律，一并等待触发条件。
+
+---
+
+## 5. 发布执行与发布后验证（2026-12-14 追加，发布已完成）
+
+所有者输入"确认公开发布"（逐字核对触发语）后，按 `docs/release-checklist.md` 执行：
+
+| 步骤 | 结果 |
+|---|---|
+| 1. tag `v0.1.0` 推送 | ✅ `5757ecc`（annotated tag） |
+| 2. 仓库转公开 | ✅ 所有者网页执行；公开 API 复核 `private:false`、MIT 识别 |
+| 3. GitHub Release | ✅ 所有者网页发布；Release 工作流 #1（release 事件）success，制品附着 |
+| 4. PyPI 上传 | ✅ Release #3 success（上传 run https://github.com/KlldYKG/agentsentry-cli/actions/runs/49281333055 ）；**#2 失败 = ISSUE-P04**（publish job 缺 `id-token: write`，OIDC 交换失败、无文件到达 PyPI，修复 `b642bbe` 后重跑成功——重跑安全性依据：PyPI 仅在实际收到文件后禁止重传） |
+| 5. 发布后验证 | ✅ 全新 venv `pip install agentsentry-cli==0.1.0`（PyPI 渠道）：--version 0.1.0、demo 扫描 20 findings 与 README 一致、安装态 explain 证据链正常、PyPI API 元数据核对（author=kaigeyu/MIT/py311/Owner=KlldYKG）、公开状态 CI+Dogfood 全绿 |
+| 6. 复盘 | ✅ 见下节 |
+
+## 6. 复盘（全周期）
+
+**项目闭环**：2026-12-09 阶段 00 启动 → 12-14 v0.1.0 公开发布，历时 6 天，11 个阶段全部按方案门禁执行，无跳步、无指标妥协。
+
+**数字**：53 条规则（25 密钥 + 28 AI 配置，四值证据状态全覆盖）；226 测试；106 语料案例；红线指标 100%/0%/100%/0%；CI 四组矩阵 + Dogfood 全绿；PyPI wheel 44.6KB / sdist 62.8KB。
+
+**最有价值的四课**（详见各期验收报告）：
+1. **runner 验证的价值实证**（阶段 08）——三轮 CI 失败抓到的全是本地环境掩盖的问题：验收脚本 lint 盲区、语料夹具被 .gitignore 排除（干净 checkout 缺文件）、CI 步骤退出码误用；"干净环境复现"不是仪式，是真实的缺陷检出手段；
+2. **发布前的配置缺陷同样只有实跑能暴露**（ISSUE-P04）——Trusted Publishing 的 `id-token: write` 缺失在静态校验、twine check、本地全绿中全部不可见；
+3. **指标报警机制自我实证**（阶段 02）——语料生成器 bug 被自己写的缺样本报警当场捕获；测试与门禁不是成本，是_first_ line of defense；
+4. **协作纪律的红线在关键时刻起了作用**——"确认公开发布"逐字核对避免了口径模糊；AUTHOR_NAME 等所有者信息从未被代填。
+
+**挂账**：① Action `@v0.1.0` 第三方仓库测试 PR 验证（需独立测试仓库）；② Windows runner 路径实测；③ 已知局限 7 项（docs/known-limitations.md）随 v0.2 路线演进。

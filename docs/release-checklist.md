@@ -71,5 +71,11 @@ tag 推送本身不构成公开发布（仓库此刻仍为私有）。
 
 ## 7. 已知未完成项（发布后如实标注，不得用源码安装冒充）
 
-- （发布后回填）PyPI URL / Release URL / Action run URL
-- Windows runner 上 Action 的 `github.action_path` 路径处理仍未实测（known-limitations 观察项）
+- （发布后回填）三个渠道 URL：
+  - **PyPI**：https://pypi.org/project/agentsentry-cli/ （0.1.0，wheel 44624B + sdist 62846B，上传 2026-12-14T12:01Z）
+  - **GitHub Release**：https://github.com/KlldYKG/agentsentry-cli/releases/tag/v0.1.0
+  - **PyPI 上传 Action run**：https://github.com/KlldYKG/agentsentry-cli/actions/runs/49281333055 （Release #3，success）
+- ✅ 发布后验证（2026-12-14 实测）：全新 venv `pip install agentsentry-cli==0.1.0` 成功；`--version`=0.1.0；demo 扫描 20 findings 与 README 一致；安装态 `explain` 证据链正常（语料节诚实省略）；PyPI 官方 API 元数据核对（author=kaigeyu、MIT、requires-python>=3.11、Owner=KlldYKG）；
+- ⏳ **Action @v0.1.0 测试 PR 验证**：dogfood 已持续验证 Action 实跑（`./` 引用，五连绿），但"第三方仓库以 `@v0.1.0` 引用"的路径需要一个独立的测试仓库（所有者创建后即可做，文件清单可由执行助手提供）——挂账至下一步验证；
+- Windows runner 上 Action 的 `github.action_path` 路径处理仍未实测（known-limitations 观察项）；
+- 发布事故记录：Release run #2 失败 = ISSUE-P04（publish job 缺 `id-token: write`，OIDC 交换失败，**无文件到达 PyPI**）；修复 b642bbe 后 run #3 成功。
