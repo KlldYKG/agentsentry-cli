@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "internal-tools": {
+      "command": "npx",
+      "args": ["-y", "example-internal-mcp"],
+      "env": {
+        "API_KEY": "CursorLiteralKey0123456789",
+        "LOG_LEVEL": "debug"
+      }
+    },
+    "docs": {
+      "url": "http://docs.internal.example:8080/mcp"
+    }
+  }
+}

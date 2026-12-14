@@ -1,0 +1,879 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "agentsentry-cli",
+          "version": "0.1.0",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CLAUDE_ENV_READABLE",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "claude_code"
+                ]
+              },
+              "helpUri": "https://docs.claude.com/zh-CN/docs/claude-code/settings"
+            },
+            {
+              "id": "CLAUDE_OVERBROAD_BASH_ALLOW",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "claude_code"
+                ]
+              },
+              "helpUri": "https://docs.claude.com/zh-CN/docs/claude-code/settings"
+            },
+            {
+              "id": "CURSOR_MCP_ENV_SECRET",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "cursor"
+                ]
+              },
+              "helpUri": "https://docs.cursor.com/en/context/model-context-protocol"
+            },
+            {
+              "id": "CURSOR_MCP_JSON_COMMITTED",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "cursor"
+                ]
+              },
+              "helpUri": "https://docs.cursor.com/en/context/model-context-protocol"
+            },
+            {
+              "id": "CURSOR_MCP_PLAINTEXT_URL",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "cursor"
+                ]
+              },
+              "helpUri": "https://docs.cursor.com/en/context/model-context-protocol"
+            },
+            {
+              "id": "CURSOR_MCP_UNTRUSTED_REMOTE",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "cursor"
+                ]
+              },
+              "helpUri": "https://docs.cursor.com/en/context/model-context-protocol"
+            },
+            {
+              "id": "MCP_COMMAND_UNVERIFIED_SOURCE",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "mcp"
+                ]
+              },
+              "helpUri": "https://modelcontextprotocol.io/specification/2025-06-18"
+            },
+            {
+              "id": "MCP_ENV_HARDCODED_SECRET",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "mcp"
+                ]
+              },
+              "helpUri": "https://modelcontextprotocol.io/specification/2025-06-18"
+            },
+            {
+              "id": "MCP_FILE_WITH_SECRETS_COMMITTED",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "mcp"
+                ]
+              },
+              "helpUri": "https://docs.cursor.com/en/context/model-context-protocol"
+            },
+            {
+              "id": "MCP_PLAINTEXT_URL",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "mcp"
+                ]
+              },
+              "helpUri": "https://modelcontextprotocol.io/specification/2025-06-18"
+            },
+            {
+              "id": "MCP_UNTRUSTED_REMOTE_HOST",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "verificationStatus": "VERIFIED",
+                "severityRationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "mcp"
+                ]
+              },
+              "helpUri": "https://modelcontextprotocol.io/specification/2025-06-18"
+            },
+            {
+              "id": "SECRETS_ANTHROPIC_API_KEY",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://docs.anthropic.com/en/api/getting-started"
+            },
+            {
+              "id": "SECRETS_AWS_ACCESS_KEY_ID",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+            },
+            {
+              "id": "SECRETS_AWS_SECRET_ACCESS_KEY",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+            },
+            {
+              "id": "SECRETS_GITHUB_TOKEN",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://docs.github.com/organizations/managing-programmatic-access-to-your-organization/github-credential-types"
+            },
+            {
+              "id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "verificationStatus": "CONSERVATIVE_ASSUMPTION",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            },
+            {
+              "id": "SECRETS_OPENAI_API_KEY",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://platform.openai.com/docs/api-reference/authentication"
+            },
+            {
+              "id": "SECRETS_PYPI_TOKEN",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://pypi.org/help/#apitoken"
+            },
+            {
+              "id": "SECRETS_SENDGRID_API_KEY",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys"
+            },
+            {
+              "id": "SECRETS_STRIPE_SECRET_KEY",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "verificationStatus": "NOT_APPLICABLE",
+                "severityRationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+                "applicableTools": [
+                  "*"
+                ]
+              },
+              "helpUri": "https://docs.stripe.com/keys"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CLAUDE_ENV_READABLE",
+          "level": "note",
+          "message": {
+            "text": "工作区存在 .env 文件而 settings 未配置 Read(./.env*) deny（官方示例写法）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".claude/settings.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "b721464d974eb37f387bd544eefb5a3b"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "low",
+            "remediation": "在 permissions.deny 中加入 \"Read(./.env)\" 与 \"Read(./.env.*)\"",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "CLAUDE_OVERBROAD_BASH_ALLOW",
+          "level": "error",
+          "message": {
+            "text": "permissions.allow 含裸 Bash / 全通配规则（任意 shell 白名单）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".claude/settings.json"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "f63dadb7f9cd5059f25b31e2a9edf4ea"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "high",
+            "remediation": "收窄为具体命令模式，如 Bash(npm run lint)",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "CURSOR_MCP_ENV_SECRET",
+          "level": "error",
+          "message": {
+            "text": "mcpServers 配置中凭据样式键名为硬编码字面量（而非环境变量插值）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "91c33c04342032c8a45642e550105eb0"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "high",
+            "remediation": "改用 ${env:VAR} 插值传入凭据；若该值已泄露，撤销并轮换",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "CURSOR_MCP_JSON_COMMITTED",
+          "level": "warning",
+          "message": {
+            "text": ".cursor/mcp.json 含凭据样式值且未被 .gitignore 覆盖（可能进入版本控制）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "2d6051ad5339526a4d07e8ae8041f564"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "medium",
+            "remediation": "将该文件加入 .gitignore；确认内容未进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "CURSOR_MCP_PLAINTEXT_URL",
+          "level": "warning",
+          "message": {
+            "text": "Cursor mcp.json 远程 url 为明文 http（可被截获）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "138504c2a4026c6c8a54331ffe7eb6c4"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "medium",
+            "remediation": "改用 https，并核实服务器来源与证书",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "CURSOR_MCP_UNTRUSTED_REMOTE",
+          "level": "note",
+          "message": {
+            "text": "Cursor mcp.json 指向非本地端点（官方安全建议：核实来源）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "0eea6ee2343cd88e8534e3a3ff4add6b"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "low",
+            "remediation": "确认服务器来源与代码后再启用",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "MCP_COMMAND_UNVERIFIED_SOURCE",
+          "level": "note",
+          "message": {
+            "text": "command 为 npx/uvx 等按需拉取任意包执行（来源未验证）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "8c1db4cfdb93cc9c980cf228ccf341a4"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "low",
+            "remediation": "改用本地固定路径或锁定版本的可执行文件",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "MCP_ENV_HARDCODED_SECRET",
+          "level": "warning",
+          "message": {
+            "text": "mcpServers 配置中凭据样式键名为硬编码字面量（而非环境变量插值）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "a44ec7c728bcf36cca709f9f6412c201"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "medium",
+            "remediation": "改用 ${env:VAR} 插值传入凭据；若该值已泄露，撤销并轮换",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "MCP_FILE_WITH_SECRETS_COMMITTED",
+          "level": "warning",
+          "message": {
+            "text": "mcpServers JSON 含凭据样式值且未被 .gitignore 覆盖（可能进入版本控制）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "c8c14a573e88aff834bdeff52a40bf24"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "medium",
+            "remediation": "将该文件加入 .gitignore；确认内容未进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "MCP_PLAINTEXT_URL",
+          "level": "warning",
+          "message": {
+            "text": "mcpServers 配置远程 url 为明文 http（可被截获）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "668807360c70040083f10a84bc01829c"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "medium",
+            "remediation": "改用 https，并核实服务器来源与证书",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "MCP_UNTRUSTED_REMOTE_HOST",
+          "level": "note",
+          "message": {
+            "text": "mcpServers 配置指向非本地端点（规范安全原则：确认来源）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursor/mcp.json"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "7b4059b2c64fef2ad94eb535172f1848"
+          },
+          "properties": {
+            "category": "ai_config",
+            "severity": "info",
+            "remediation": "验证服务器来源与代码；工具描述不可信，调用应经用户同意",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_ANTHROPIC_API_KEY",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 Anthropic API 密钥"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 19
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "1cd7023351ea281e34412f966768b6d4"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_AWS_ACCESS_KEY_ID",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 AWS 访问密钥 ID"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 19
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "fdd59be9a9c788042d2a6be1c85d26ca"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_AWS_SECRET_ACCESS_KEY",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 AWS 秘密访问密钥赋值"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "6a00bd1e5b7f94c194817edd9b398a66"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "critical",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_GITHUB_TOKEN",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 GitHub 访问令牌"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 14
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "288448cdd0307139d06f6b85d12958e9"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+          "level": "warning",
+          "message": {
+            "text": "检测到疑似高熵凭据赋值（受限兜底，需人工确认）"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "61317814a0992440052b67da427fa835"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "medium",
+            "remediation": "确认该值是否为凭据；如是则轮换并改用密钥管理器",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_OPENAI_API_KEY",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 OpenAI API 密钥"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 16
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "9c0afa42cd41282314282f2ce51fc7ce"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_PYPI_TOKEN",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 PyPI 上传令牌"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "0dd85f829e93f76f7df74b8f78c73700"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_SENDGRID_API_KEY",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 SendGrid API 密钥"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 18
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "35d55c85a7ed241801f5324dfbf2da81"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        },
+        {
+          "ruleId": "SECRETS_STRIPE_SECRET_KEY",
+          "level": "error",
+          "message": {
+            "text": "检测到疑似 Stripe secret key"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 19
+                }
+              }
+            }
+          ],
+          "fingerprints": {
+            "agentsentryFingerprint/v1": "60e11017d0bde4c730fb21aef9d9e10e"
+          },
+          "properties": {
+            "category": "secret",
+            "severity": "high",
+            "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+            "evidence": "<redacted>"
+          }
+        }
+      ]
+    }
+  ]
+}

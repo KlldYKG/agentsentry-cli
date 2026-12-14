@@ -19,4 +19,5 @@ ignore_paths = [
   "src/agentsentry/detectors/**",
                      # detector implementations quote dangerous patterns /
                      # rule literals by design (self-referential matches)
+  "examples/**",     # README demo fixture (intentionally insecure, fictional creds)
 ]

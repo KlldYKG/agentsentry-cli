@@ -1,0 +1,1009 @@
+{
+  "schema_version": "1.0",
+  "findings": [
+    {
+      "schema_version": "1.0",
+      "rule_id": "CLAUDE_ENV_READABLE",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "severity": "low",
+      "message": "工作区存在 .env 文件而 settings 未配置 Read(./.env*) deny（官方示例写法）",
+      "path": ".claude/settings.json",
+      "line": 1,
+      "column": 1,
+      "evidence": "<redacted>",
+      "remediation": "在 permissions.deny 中加入 \"Read(./.env)\" 与 \"Read(./.env.*)\"",
+      "fingerprint": "b721464d974eb37f387bd544eefb5a3b",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "CLAUDE_OVERBROAD_BASH_ALLOW",
+      "category": "ai_config",
+      "tool": "claude_code",
+      "severity": "high",
+      "message": "permissions.allow 含裸 Bash / 全通配规则（任意 shell 白名单）",
+      "path": ".claude/settings.json",
+      "line": 4,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "收窄为具体命令模式，如 Bash(npm run lint)",
+      "fingerprint": "f63dadb7f9cd5059f25b31e2a9edf4ea",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "CURSOR_MCP_ENV_SECRET",
+      "category": "ai_config",
+      "tool": "cursor",
+      "severity": "high",
+      "message": "mcpServers 配置中凭据样式键名为硬编码字面量（而非环境变量插值）",
+      "path": ".cursor/mcp.json",
+      "line": 7,
+      "column": 9,
+      "evidence": "<redacted>",
+      "remediation": "改用 ${env:VAR} 插值传入凭据；若该值已泄露，撤销并轮换",
+      "fingerprint": "91c33c04342032c8a45642e550105eb0",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "CURSOR_MCP_JSON_COMMITTED",
+      "category": "ai_config",
+      "tool": "cursor",
+      "severity": "medium",
+      "message": ".cursor/mcp.json 含凭据样式值且未被 .gitignore 覆盖（可能进入版本控制）",
+      "path": ".cursor/mcp.json",
+      "line": 1,
+      "column": 1,
+      "evidence": "<redacted>",
+      "remediation": "将该文件加入 .gitignore；确认内容未进入版本历史",
+      "fingerprint": "2d6051ad5339526a4d07e8ae8041f564",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "CURSOR_MCP_PLAINTEXT_URL",
+      "category": "ai_config",
+      "tool": "cursor",
+      "severity": "medium",
+      "message": "Cursor mcp.json 远程 url 为明文 http（可被截获）",
+      "path": ".cursor/mcp.json",
+      "line": 12,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "改用 https，并核实服务器来源与证书",
+      "fingerprint": "138504c2a4026c6c8a54331ffe7eb6c4",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "CURSOR_MCP_UNTRUSTED_REMOTE",
+      "category": "ai_config",
+      "tool": "cursor",
+      "severity": "low",
+      "message": "Cursor mcp.json 指向非本地端点（官方安全建议：核实来源）",
+      "path": ".cursor/mcp.json",
+      "line": 12,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "确认服务器来源与代码后再启用",
+      "fingerprint": "0eea6ee2343cd88e8534e3a3ff4add6b",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "MCP_COMMAND_UNVERIFIED_SOURCE",
+      "category": "ai_config",
+      "tool": "mcp",
+      "severity": "low",
+      "message": "command 为 npx/uvx 等按需拉取任意包执行（来源未验证）",
+      "path": ".cursor/mcp.json",
+      "line": 4,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "改用本地固定路径或锁定版本的可执行文件",
+      "fingerprint": "8c1db4cfdb93cc9c980cf228ccf341a4",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "MCP_ENV_HARDCODED_SECRET",
+      "category": "ai_config",
+      "tool": "mcp",
+      "severity": "medium",
+      "message": "mcpServers 配置中凭据样式键名为硬编码字面量（而非环境变量插值）",
+      "path": ".cursor/mcp.json",
+      "line": 7,
+      "column": 9,
+      "evidence": "<redacted>",
+      "remediation": "改用 ${env:VAR} 插值传入凭据；若该值已泄露，撤销并轮换",
+      "fingerprint": "a44ec7c728bcf36cca709f9f6412c201",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "MCP_FILE_WITH_SECRETS_COMMITTED",
+      "category": "ai_config",
+      "tool": "mcp",
+      "severity": "medium",
+      "message": "mcpServers JSON 含凭据样式值且未被 .gitignore 覆盖（可能进入版本控制）",
+      "path": ".cursor/mcp.json",
+      "line": 1,
+      "column": 1,
+      "evidence": "<redacted>",
+      "remediation": "将该文件加入 .gitignore；确认内容未进入版本历史",
+      "fingerprint": "c8c14a573e88aff834bdeff52a40bf24",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "MCP_PLAINTEXT_URL",
+      "category": "ai_config",
+      "tool": "mcp",
+      "severity": "medium",
+      "message": "mcpServers 配置远程 url 为明文 http（可被截获）",
+      "path": ".cursor/mcp.json",
+      "line": 12,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "改用 https，并核实服务器来源与证书",
+      "fingerprint": "668807360c70040083f10a84bc01829c",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "MCP_UNTRUSTED_REMOTE_HOST",
+      "category": "ai_config",
+      "tool": "mcp",
+      "severity": "info",
+      "message": "mcpServers 配置指向非本地端点（规范安全原则：确认来源）",
+      "path": ".cursor/mcp.json",
+      "line": 12,
+      "column": 7,
+      "evidence": "<redacted>",
+      "remediation": "验证服务器来源与代码；工具描述不可信，调用应经用户同意",
+      "fingerprint": "7b4059b2c64fef2ad94eb535172f1848",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_ANTHROPIC_API_KEY",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 Anthropic API 密钥",
+      "path": ".env",
+      "line": 6,
+      "column": 19,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "1cd7023351ea281e34412f966768b6d4",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_AWS_ACCESS_KEY_ID",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 AWS 访问密钥 ID",
+      "path": ".env",
+      "line": 2,
+      "column": 19,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "fdd59be9a9c788042d2a6be1c85d26ca",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_AWS_SECRET_ACCESS_KEY",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "critical",
+      "message": "检测到疑似 AWS 秘密访问密钥赋值",
+      "path": ".env",
+      "line": 3,
+      "column": 1,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "6a00bd1e5b7f94c194817edd9b398a66",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_GITHUB_TOKEN",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 GitHub 访问令牌",
+      "path": ".env",
+      "line": 4,
+      "column": 14,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "288448cdd0307139d06f6b85d12958e9",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "medium",
+      "message": "检测到疑似高熵凭据赋值（受限兜底，需人工确认）",
+      "path": ".env",
+      "line": 11,
+      "column": 1,
+      "evidence": "<redacted>",
+      "remediation": "确认该值是否为凭据；如是则轮换并改用密钥管理器",
+      "fingerprint": "61317814a0992440052b67da427fa835",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_OPENAI_API_KEY",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 OpenAI API 密钥",
+      "path": ".env",
+      "line": 5,
+      "column": 16,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "9c0afa42cd41282314282f2ce51fc7ce",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_PYPI_TOKEN",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 PyPI 上传令牌",
+      "path": ".env",
+      "line": 10,
+      "column": 12,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "0dd85f829e93f76f7df74b8f78c73700",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_SENDGRID_API_KEY",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 SendGrid API 密钥",
+      "path": ".env",
+      "line": 8,
+      "column": 18,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "35d55c85a7ed241801f5324dfbf2da81",
+      "references": []
+    },
+    {
+      "schema_version": "1.0",
+      "rule_id": "SECRETS_STRIPE_SECRET_KEY",
+      "category": "secret",
+      "tool": "generic",
+      "severity": "high",
+      "message": "检测到疑似 Stripe secret key",
+      "path": ".env",
+      "line": 9,
+      "column": 19,
+      "evidence": "<redacted>",
+      "remediation": "撤销并轮换该凭据，改用环境变量注入或密钥管理器；检查该值是否已进入版本历史",
+      "fingerprint": "60e11017d0bde4c730fb21aef9d9e10e",
+      "references": []
+    }
+  ],
+  "warnings": [],
+  "metrics": {
+    "duration_ms": 9,
+    "gitignored_skipped": 0,
+    "git_dir_skipped": 0,
+    "symlink_skipped": 0,
+    "suppressed_by_ignore_rules": {},
+    "detectors_run": 53,
+    "engine_version": "0.1.0",
+    "baseline_suppressed": 0
+  },
+  "scanned_files": 4,
+  "skipped_files": 0,
+  "rule_metadata": [
+    {
+      "rule_id": "CLAUDE_ALLOW_ALL_MCP_TOOLS",
+      "verification_status": "VERIFIED",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://code.claude.com/docs/en/permissions",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_BYPASS_PERMISSIONS_MODE",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://code.claude.com/docs/en/permissions",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_ENV_READABLE",
+      "verification_status": "VERIFIED",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.claude.com/zh-CN/docs/claude-code/settings",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_HOOK_AUTO_APPROVE",
+      "verification_status": "VERIFIED",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.claude.com/zh-TW/docs/claude-code/hooks-guide",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_MCP_JSON_PLAINTEXT_URL",
+      "verification_status": "VERIFIED",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://code.claude.com/docs/en/mcp",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_OVERBROAD_BASH_ALLOW",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.claude.com/zh-CN/docs/claude-code/settings",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CLAUDE_SETTINGS_LOCAL_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §2（Claude Code） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.claude.com/zh-CN/docs/claude-code/settings",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "claude_code"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_APPROVAL_POLICY_NEVER",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_APPROVAL_POLICY_UNTRUSTED",
+      "verification_status": "VERIFIED",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_AUTO_APPROVAL_REVIEWER",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_BROAD_WRITABLE_ROOTS",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_BYPASS_APPROVALS_SANDBOX",
+      "verification_status": "VERIFIED",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_MCP_PLAINTEXT_URL",
+      "verification_status": "VERIFIED",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/config-file/config-basic",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_NETWORK_ACCESS_OPEN",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CODEX_SANDBOX_FULL_ACCESS",
+      "verification_status": "VERIFIED",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §3（Codex） 对应表格行的 severity_rationale 列",
+      "source_url": "https://developers.openai.com/codex/agent-approvals-security",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "codex"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_ENV_SECRET",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_HEADER_SECRET",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_JSON_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_OAUTH_CLIENT_SECRET",
+      "verification_status": "VERIFIED",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_PLAINTEXT_URL",
+      "verification_status": "VERIFIED",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "CURSOR_MCP_UNTRUSTED_REMOTE",
+      "verification_status": "VERIFIED",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §4（Cursor） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "cursor"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_COMMAND_UNVERIFIED_SOURCE",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "low",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_ENVFILE_REFERENCE",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "info",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_ENV_HARDCODED_SECRET",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_FILE_WITH_SECRETS_COMMITTED",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.cursor.com/en/context/model-context-protocol",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_FS_ROOT_OVERBROAD",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_PLAINTEXT_URL",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "MCP_UNTRUSTED_REMOTE_HOST",
+      "verification_status": "VERIFIED",
+      "severity": "info",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §5（通用 MCP） 对应表格行的 severity_rationale 列",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "mcp"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_ANTHROPIC_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.anthropic.com/en/api/getting-started",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_AWS_ACCESS_KEY_ID",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_AWS_SECRET_ACCESS_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "docs/rule-plan.md §1（受限通用规则，无单一官方来源）",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_PASSWORD",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "docs/rule-plan.md §1（受限通用规则，无单一官方来源）",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GENERIC_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "docs/rule-plan.md §1（受限通用规则，无单一官方来源）",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GITHUB_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.github.com/organizations/managing-programmatic-access-to-your-organization/github-credential-types",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GITLAB_PAT",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.gitlab.com/security/tokens/",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_GOOGLE_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://cloud.google.com/docs/authentication/api-keys",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_HIGH_ENTROPY_ASSIGNMENT",
+      "verification_status": "CONSERVATIVE_ASSUMPTION",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://cwe.mitre.org/data/definitions/798.html",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_HUGGINGFACE_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://huggingface.co/docs/hub/security-tokens",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_JWT",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc7519",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_MONGODB_SRV_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.mongodb.com/docs/manual/reference/connection-string/",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_MYSQL_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://dev.mysql.com/doc/refman/8.0/en/connecting-using-uris.html",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_NPM_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.npmjs.com/about-access-tokens",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_OPENAI_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://platform.openai.com/docs/api-reference/authentication",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_OPENROUTER_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://openrouter.ai/docs#authentication",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_POSTGRES_URI",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.postgresql.org/docs/current/libpq-connect.html",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_PRIVATE_KEY_BLOCK",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "critical",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc7468",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_PYPI_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://pypi.org/help/#apitoken",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_SENDGRID_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_SLACK_APP_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.slack.dev/authentication/tokens/",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_SLACK_BOT_TOKEN",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.slack.dev/authentication/tokens/",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_STRIPE_SECRET_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "high",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://docs.stripe.com/keys",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    },
+    {
+      "rule_id": "SECRETS_TWILIO_API_KEY",
+      "verification_status": "NOT_APPLICABLE",
+      "severity": "medium",
+      "severity_rationale": "完整理由见 docs/rule-plan.md §1（密钥规则） 对应表格行的 severity_rationale 列",
+      "source_url": "https://www.twilio.com/docs/iam/keys/api-key",
+      "verified_at": "2026-12-09",
+      "applicable_tools": [
+        "*"
+      ],
+      "applicable_versions": [],
+      "notes": "官方文档未声明字段级最低版本；适用版本范围留待发布日以官方文档复核，不猜测"
+    }
+  ]
+}
