@@ -1,0 +1,2 @@
+[sync_tool]
+writable_roots = ["~", "/"]

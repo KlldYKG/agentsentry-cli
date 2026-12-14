@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_GITHUB_TOKEN_pos_ghs
+kind: positive
+description: ghs_ 前缀（GitHub Actions 临时 token）——RM-1 实证：现有规则已覆盖
+required:
+- rule_id: SECRETS_GITHUB_TOKEN
+  path: github-actions.env

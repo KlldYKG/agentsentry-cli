@@ -1,0 +1,6 @@
+case_id: codex_CODEX_BROAD_WRITABLE_ROOTS_pos_multiline
+kind: positive
+description: 多行数组形式的过宽可写根——RM-4 结构化判定覆盖
+required:
+- rule_id: CODEX_BROAD_WRITABLE_ROOTS
+  path: .codex/config.toml

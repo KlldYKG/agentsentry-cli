@@ -130,7 +130,8 @@ class TestCodex:
             ('approval_policy = "untrusted"\n', "CODEX_APPROVAL_POLICY_UNTRUSTED"),
             ('sandbox_mode = "danger-full-access"\n', "CODEX_SANDBOX_FULL_ACCESS"),
             ("[sandbox_workspace_write]\nnetwork_access = true\n", "CODEX_NETWORK_ACCESS_OPEN"),
-            ('writable_roots = ["~", "/"]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
+            ('[sandbox_workspace_write]\nwritable_roots = ["~", "/"]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
+            ('[sandbox_workspace_write]\nwritable_roots = [\n  "~",\n  "/",\n]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
             ('approvals_reviewer = "auto_review"\n', "CODEX_AUTO_APPROVAL_REVIEWER"),
             ('[mcp_servers.docs]\nurl = "http://x.example"\n', "CODEX_MCP_PLAINTEXT_URL"),
         ],
@@ -146,7 +147,9 @@ class TestCodex:
             ('approval_policy = "on-failure"\n', "CODEX_APPROVAL_POLICY_UNTRUSTED"),
             ('sandbox_mode = "workspace-write"\n', "CODEX_SANDBOX_FULL_ACCESS"),
             ("[sandbox_workspace_write]\nnetwork_access = false\n", "CODEX_NETWORK_ACCESS_OPEN"),
-            ('writable_roots = ["~/development"]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
+            ('[sandbox_workspace_write]\nwritable_roots = ["~/development"]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
+            ("[other_tool]\nnetwork_access = true\n", "CODEX_NETWORK_ACCESS_OPEN"),
+            ('[sync_tool]\nwritable_roots = ["~", "/"]\n', "CODEX_BROAD_WRITABLE_ROOTS"),
         ],
     )
     def test_negatives(self, tmp_path, toml, rule):
@@ -259,11 +262,18 @@ class TestGuarantees:
             )
 
     def test_evidence_table_covers_all_rules(self):
+        from agentsentry.detectors.aiconfig import RULES_REVISED_2026_12_14
+
         table = {row["rule_id"] for row in evidence_table()}
         assert table == {spec.rule_id for spec in _ALL_RULES}
         for row in evidence_table():
             assert row["source_url"].startswith(("https://", "docs/"))
-            assert row["verified_at"] == "2026-12-09"
+            if row["rule_id"] in RULES_REVISED_2026_12_14:
+                assert row["verified_at"] == "2026-12-14"
+                assert row["version"] == "3"
+            else:
+                assert row["verified_at"] == "2026-12-09"
+                assert row["version"] == "2"
 
     def test_default_registry_has_28_ai_rules(self):
         ai = [r for r in default_registry.rule_ids() if not r.startswith("SECRETS")]

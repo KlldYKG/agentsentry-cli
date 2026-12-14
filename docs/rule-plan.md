@@ -34,9 +34,9 @@
 | SECRETS_TWILIO_API_KEY | `SK`+32 hex（键名语义辅助） | medium | 需键名语义佐证，单凭格式置信度较低 | 撤销重建 |
 | SECRETS_NPM_TOKEN | `npm_` 前缀 | high | 可发布任意包（供应链风险） | 撤销重建，启用 2FA 发布 |
 | SECRETS_PYPI_TOKEN | `pypi-` 前缀 | high | 可发布任意包（供应链风险） | 撤销重建，启用可信发布 |
-| SECRETS_MONGODB_SRV_URI | `mongodb+srv://user:password@` 连接串 | critical | 连接串内嵌完整数据库凭据 | 改用密钥管理器，限制网络访问 |
-| SECRETS_POSTGRES_URI | `postgres://`/`postgresql://` 带凭据 | critical | 同上 | 同上 |
-| SECRETS_MYSQL_URI | `mysql://` 带凭据 | critical | 同上 | 同上 |
+| SECRETS_MONGODB_SRV_URI | `mongodb+srv://user[:password]@` 连接串（v0.2 起含 user@host 无密码形态，RM-3） | critical | 连接串内嵌数据库凭据 | 改用密钥管理器，限制网络访问 |
+| SECRETS_POSTGRES_URI | `postgres://`/`postgresql://` 带凭据（user:pass@host 或 user@host，RM-3） | critical | 同上 | 同上 |
+| SECRETS_MYSQL_URI | `mysql://` 带凭据（同上口径） | critical | 同上 | 同上 |
 | SECRETS_PRIVATE_KEY_BLOCK | `-----BEGIN ... PRIVATE KEY-----` 仅报头标识，不读正文 | critical | 私钥本体即最高价值凭据 | 确认密钥未泄露并轮换 |
 | SECRETS_JWT | `eyJ` 头 + 三段式 | high | 可能携带长期有效会话/服务凭据 | 作废会话，缩短有效期 |
 | SECRETS_GENERIC_API_KEY | 键名含 `api_key`/`apikey` 且值为高置信字面量 | high | 通用兜底：语义明确的 API 凭据赋值 | 按服务方轮换 |
@@ -69,8 +69,8 @@ applicable_versions 统一 = unknown（notes：U2 已于 2026-12-09 复验（app
 | CODEX_BYPASS_APPROVALS_SANDBOX | `--dangerously-bypass-approvals-and-sandbox`/`--yolo` | critical | 官方明示"无沙盒无审批，不推荐"，是最高自主权开关 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：脚本/别名含该 flag；负：`--sandbox workspace-write` 类正常调用 | 移除 flag，用 read-only/workspace-write |
 | CODEX_APPROVAL_POLICY_NEVER | `approval_policy = "never"` | high | 官方在 managed requirements 中将其列为禁用项，属高风险取值 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：never；负：on-request | 改 on-request |
 | CODEX_SANDBOX_FULL_ACCESS | `sandbox_mode = "danger-full-access"` | critical | 官方安全页将其列为 allowed_sandbox_modes 之外的排除项 | VERIFIED | https://openai.com/zh-Hant/index/running-codex-safely | 正：danger-full-access；负：read-only/workspace-write | 改 read-only/workspace-write |
-| CODEX_NETWORK_ACCESS_OPEN | `[sandbox_workspace_write] network_access = true` | high | 沙盒内放开出站网络，扩大数据外传面 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：network_access=true；负：缺省（默认关）或 false | 保持默认关闭，按需加域名白名单 |
-| CODEX_BROAD_WRITABLE_ROOTS | `writable_roots` 含 `~`、`/` 等过宽路径 | medium | 字段语义已核实；"过宽"判定阈值为保守假设（官方未定义标准） | CONSERVATIVE_ASSUMPTION | https://developers.openai.com/codex/agent-approvals-security | 正：`~`/`/`；负：`~/development` 类显式项目目录（官方示例） | 收窄到具体项目目录 |
+| CODEX_NETWORK_ACCESS_OPEN | `[sandbox_workspace_write] network_access = true`（v0.2 RM-4：tomllib 结构化判定，仅该表段；解析失败回退行级） | high | 沙盒内放开出站网络，扩大数据外传面 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：network_access=true；负：缺省（默认关）或 false | 保持默认关闭，按需加域名白名单 |
+| CODEX_BROAD_WRITABLE_ROOTS | `writable_roots` 含精确 `~` 或 `/`（v0.2 RM-4：结构化判定，仅 [sandbox_workspace_write] 表段） | medium | 字段语义已核实；"过宽"判定阈值为保守假设（官方未定义标准） | CONSERVATIVE_ASSUMPTION | https://developers.openai.com/codex/agent-approvals-security | 正：`~`/`/`；负：`~/development` 类显式项目目录（官方示例） | 收窄到具体项目目录 |
 | CODEX_AUTO_APPROVAL_REVIEWER | `approvals_reviewer = "auto_review"` | low | 自动批准子代理减少人工打断；存在性已核实，影响程度表述保守 | CONSERVATIVE_ASSUMPTION | https://openai.com/zh-Hant/index/running-codex-safely | 正：auto_review；负：缺省/人工审阅 | 了解其行为后按需关闭 |
 | CODEX_MCP_PLAINTEXT_URL | `[mcp_servers.*]` 远程 `url` 为 `http://` | low | 明文传输；`[mcp_servers]` 配置面经 U2 复验核实（2026-12-09） | VERIFIED | https://developers.openai.com/codex/config-file/config-basic | 正：http url；负：https url | 改用 https |
 | CODEX_APPROVAL_POLICY_UNTRUSTED | `approval_policy = "untrusted"` | low | 官方明示该取值**已停用**且可能导致客户端无法启动——属配置正确性/可用性风险而非新增授权 | VERIFIED | https://developers.openai.com/codex/agent-approvals-security | 正：untrusted；负：on-request/on-failure/never | 按官方迁移指引改为 `sandbox_mode = "read-only"` + `approval_policy = "on-request"` |
@@ -104,7 +104,7 @@ applicable_versions 统一 = unknown（notes：U5 已于 2026-12-09 复验——
 | MCP_PLAINTEXT_URL | 远程 `url` 为 `http://` | medium | 明文传输 MCP 流量可被截获 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18 | 正：http；负：https | 改 https |
 | MCP_UNTRUSTED_REMOTE_HOST | `url` 指向非本地主机 | info | 规范原文：工具描述视为不可信、调用须经用户同意——直接支持"确认来源"提示 | VERIFIED | https://modelcontextprotocol.io/specification/2025-06-18 | 正：非 localhost url；负：localhost url | 验证服务器来源与代码 |
 | MCP_COMMAND_UNVERIFIED_SOURCE | `command` 为 `npx`/`uvx` 等拉取任意包的执行方式 | low | 规范安全原则"验证来源"佐证；不判定具体包信誉，避免编造 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18 | 正：npx 任意包名；负：本地已审代码/固定路径可执行文件 | 改本地固定路径或锁定版本 |
-| MCP_FS_ROOT_OVERBROAD | args 将文件系统根/家目录整体授予 | medium | 组合语义保守假设（无官方逐字段说明）；过宽文件系统访问扩大破坏半径 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18（roots/同意原则） | 正：`/` 或 `~`；负：显式项目子目录 | 收窄到项目目录 |
+| MCP_FS_ROOT_OVERBROAD | args 将文件系统根/家目录整体授予（v0.2 RM-5：全文匹配支持多行数组） | medium | 组合语义保守假设（无官方逐字段说明）；过宽文件系统访问扩大破坏半径 | CONSERVATIVE_ASSUMPTION | https://modelcontextprotocol.io/specification/2025-06-18（roots/同意原则） | 正：`/` 或 `~`；负：显式项目子目录 | 收窄到项目目录 |
 | MCP_FILE_WITH_SECRETS_COMMITTED | mcpServers JSON 被跟踪且含凭据样式 env 值 | medium | 依各客户端官方安全建议保守推断；跟踪判断只读 | CONSERVATIVE_ASSUMPTION | https://cursor.com/docs/mcp（安全建议） | 正：被跟踪+凭据；负：未跟踪或无凭据 | gitignore + env 插值 |
 | MCP_ENVFILE_REFERENCE | `envFile` 指向 `.env` | info | envFile 字段仅 Cursor 文档核实，其他客户端 UNVERIFIED → 仅保守提示 | CONSERVATIVE_ASSUMPTION | https://cursor.com/docs/mcp（envFile 仅 stdio） | 正：envFile 指向 .env；负：无 envFile | 确认该文件不入库 |
 

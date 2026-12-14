@@ -425,6 +425,60 @@ CASES = [
          files={"mcp.json": '{"mcpServers": { "broken": {"url": "http://'},
          desc="畸形 JSON：解析器必须告警而非崩溃，且不得产出发现（不可解析≠无风险，但也不得虚报明文 url）",
          target="MCP_PLAINTEXT_URL"),
+    # ================= v0.2 roadmap regression samples (RM-1..RM-5) =================
+    # RM-1: ghs_/ghu_ 覆盖实证——现有 SECRETS_GITHUB_TOKEN 规则已覆盖（前提勘误，
+    # 见 docs/roadmap-v0.2.md RM-1；此处样本把覆盖固化为回归防线）
+    dict(rule_id="SECRETS_GITHUB_TOKEN", tool="generic", kind="positive", dir_suffix="ghs",
+         files={"github-actions.env": "# Fictional token, format-valid but invalid\nACTIONS_TOKEN=ghs_" + FAKE[:36] + "\n"},
+         desc="ghs_ 前缀（GitHub Actions 临时 token）——RM-1 实证：现有规则已覆盖"),
+    dict(rule_id="SECRETS_GITHUB_TOKEN", tool="generic", kind="positive", dir_suffix="ghu",
+         files={"github-actions.env": "# Fictional token, format-valid but invalid\nGITHUB_TOKEN=ghu_" + FAKE[:36] + "\n"},
+         desc="ghu_ 前缀（GitHub 用户到服务器临时 token）——RM-1 实证：现有规则已覆盖"),
+    dict(rule_id="SECRETS_GITHUB_TOKEN", tool="generic", kind="negative", dir_suffix="shortgh",
+         files={"github-actions.env": "GITHUB_TOKEN=ghs_SHORT\n# ghs_/ghu_ tokens carry 36 alphanumeric chars\n"},
+         desc="ghs_ 过短示例与注释不触发"),
+    # RM-2: ASIA（STS 临时凭证）前缀扩展
+    dict(rule_id="SECRETS_AWS_ACCESS_KEY_ID", tool="generic", kind="positive", dir_suffix="asia",
+         files={"aws.env": "# Fictional sample - ASIA prefix (temporary credentials), invalid\nAWS_ACCESS_KEY_ID=ASIAIOSFODNN7EXAMPLE\n"},
+         desc="ASIA 前缀（临时凭证）——RM-2 扩展覆盖"),
+    dict(rule_id="SECRETS_AWS_ACCESS_KEY_ID", tool="generic", kind="negative", dir_suffix="asiabad",
+         files={"aws.env": "AWS_ACCESS_KEY_ID=ASIAIOSFODNN7EXAMPL\n# ASIA keys are 20 chars total\nAWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}\n"},
+         desc="ASIA 长度错误（19 位）与环境变量引用不触发"),
+    # RM-3: 用户名无密码连接串形态（实证勘误：user:pass@host 含 @ 密码本就完整匹配，
+    # 真实缺口是无密码形态，见 docs/roadmap-v0.2.md RM-3）
+    dict(rule_id="SECRETS_MONGODB_SRV_URI", tool="generic", kind="positive", dir_suffix="useronly",
+         files={"db.env": "MONGODB_URI=mongodb+srv://dbuser@cluster0.abc123example.mongodb.net/appdb\n"},
+         desc="用户名无密码形态——RM-3 扩展覆盖"),
+    dict(rule_id="SECRETS_POSTGRES_URI", tool="generic", kind="positive", dir_suffix="useronly",
+         files={"db.env": "DATABASE_URL=postgres://dbadmin@db.internal.example:5432/appdb\n"},
+         desc="用户名无密码形态——RM-3 扩展覆盖"),
+    dict(rule_id="SECRETS_MYSQL_URI", tool="generic", kind="positive", dir_suffix="useronly",
+         files={"db.env": "MYSQL_URI=mysql://dbadmin@10.0.0.5:3306/appdb\n"},
+         desc="用户名无密码形态——RM-3 扩展覆盖"),
+    # RM-4: Codex TOML 结构化判定（表段语义）与畸形回退
+    dict(rule_id="CODEX_NETWORK_ACCESS_OPEN", tool="codex", kind="negative", dir_suffix="othertable",
+         files={".codex/config.toml": "[other_tool]\nnetwork_access = true\n"},
+         desc="network_access = true 出现在无关表段——RM-4 结构化判定消除该误报"),
+    dict(rule_id="CODEX_NETWORK_ACCESS_OPEN", tool="codex", kind="positive", dir_suffix="fallback",
+         files={".codex/config.toml": "[sandbox_workspace_write\nnetwork_access = true\n"},
+         desc="畸形 TOML（表头未闭合）——RM-4 回退行级匹配仍命中（保守方向）"),
+    dict(rule_id="CODEX_BROAD_WRITABLE_ROOTS", tool="codex", kind="positive", dir_suffix="multiline",
+         files={".codex/config.toml": 'sandbox_mode = "workspace-write"\n\n[sandbox_workspace_write]\nwritable_roots = [\n  "~",\n  "/",\n]\n'},
+         desc="多行数组形式的过宽可写根——RM-4 结构化判定覆盖"),
+    dict(rule_id="CODEX_BROAD_WRITABLE_ROOTS", tool="codex", kind="negative", dir_suffix="othertable",
+         files={".codex/config.toml": '[sync_tool]\nwritable_roots = ["~", "/"]\n'},
+         desc="writable_roots 出现在无关表段——RM-4 结构化判定消除该误报"),
+    # RM-5: 压缩单行 JSON 定位与跨行数组匹配
+    dict(rule_id="MCP_ENV_HARDCODED_SECRET", tool="mcp", kind="positive", dir_suffix="minified",
+         files={"mcp.json": '{"mcpServers":{"tools":{"command":"node","args":["server.js"],'
+                            '"env":{"GITHUB_TOKEN":"ghp_' + FAKE[:36] + '","API_KEY":"LiteralApiKey0123456789"}}}}'},
+         desc="压缩单行 JSON 双凭据——RM-5 定位断言（成员级列号，测试背书）"),
+    dict(rule_id="MCP_FS_ROOT_OVERBROAD", tool="mcp", kind="positive", dir_suffix="multiline",
+         files={"mcp.json": '{\n  "mcpServers": {\n    "fs": {\n      "command": "node",\n      "args": [\n        "server.js",\n        "/"\n      ]\n    }\n  }\n}\n'},
+         desc="多行 args 数组含文件系统根——RM-5 跨行匹配修复此前漏检"),
+    dict(rule_id="MCP_FS_ROOT_OVERBROAD", tool="mcp", kind="negative", dir_suffix="multilinesafe",
+         files={"mcp.json": '{\n  "mcpServers": {\n    "fs": {\n      "command": "node",\n      "args": [\n        "server.js",\n        "/home/user/demo"\n      ]\n    }\n  }\n}\n'},
+         desc="多行 args 数组为具体子目录——不触发"),
 ]
 
 
@@ -490,15 +544,28 @@ def main() -> None:
                 expected["allowed"] = allowed
             write_case(["negative", tool, rule], case["neg_files"], expected)
 
-        # 独立附加案例（如畸形 JSON）
-        if case.get("kind") == "negative" and "files" in case:
-            expected = {
-                "case_id": f"{tool}_{rule}_neg_{suffix}" if suffix else f"{tool}_{rule}_neg",
-                "kind": "negative",
-                "description": case.get("desc", ""),
-                "target_rule_id": case.get("target", rule),
-            }
-            write_case(["negative", tool, rule + (f"_{suffix}" if suffix else "")], case["files"], expected)
+        # 独立附加案例（畸形 JSON；v0.2 RM-1..RM-5 回归样本，见 docs/roadmap-v0.2.md）
+        if case.get("kind") in ("positive", "negative") and "files" in case:
+            kind = case["kind"]
+            suffix_name = rule + (f"_{suffix}" if suffix else "")
+            if kind == "positive":
+                primary = next(iter(case["files"]))
+                expected = {
+                    "case_id": f"{tool}_{rule}_pos_{suffix}" if suffix else f"{tool}_{rule}_pos",
+                    "kind": "positive",
+                    "description": case.get("desc", ""),
+                    "required": [{"rule_id": rule, "path": primary}],
+                }
+                subdir = "positive"
+            else:
+                expected = {
+                    "case_id": f"{tool}_{rule}_neg_{suffix}" if suffix else f"{tool}_{rule}_neg",
+                    "kind": "negative",
+                    "description": case.get("desc", ""),
+                    "target_rule_id": case.get("target", rule),
+                }
+                subdir = "negative"
+            write_case([subdir, tool, suffix_name], case["files"], expected)
 
     rules_payload = [
         {"rule_id": r, "category": c, "tool": t, "severity": s, "verification_status": v}

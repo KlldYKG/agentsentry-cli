@@ -1,0 +1,6 @@
+case_id: generic_SECRETS_POSTGRES_URI_pos_useronly
+kind: positive
+description: 用户名无密码形态——RM-3 扩展覆盖
+required:
+- rule_id: SECRETS_POSTGRES_URI
+  path: db.env

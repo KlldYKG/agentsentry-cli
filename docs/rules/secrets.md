@@ -6,7 +6,7 @@
 
 | rule_id | 风险 | 虚构示例 | 误报边界（不触发） | 修复建议 | 官方依据（2026-12-09） |
 |---|---|---|---|---|---|
-| SECRETS_AWS_ACCESS_KEY_ID | 长期云访问密钥 ID，可与 secret 配对完全操作云资源 | `AKIAIOSFODNN7EXAMPLE` | `${VAR}`、`<占位符>`、注释提及 AKIA、非 AKIA 前缀（ASIA 等不在 v0.1） | 撤销轮换，改 IAM 角色或密钥管理器 | AWS IAM UserGuide（官方确认 20 字符格式） |
+| SECRETS_AWS_ACCESS_KEY_ID | 云访问密钥 ID（长期 AKIA / 临时 ASIA），可与 secret 配对完全操作云资源 | `AKIAIOSFODNN7EXAMPLE`、`ASIAIOSFODNN7EXAMPLE` | `${VAR}`、`<占位符>`、注释提及 AKIA/ASIA、长度≠20（v0.2 起含 ASIA，RM-2） | 撤销轮换，改 IAM 角色或密钥管理器 | AWS IAM UserGuide（官方确认 20 字符格式） |
 | SECRETS_AWS_SECRET_ACCESS_KEY | 40 位账户级秘密密钥 | `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY` | `${VAR}`、键名语义缺失、长度≠40 | 立即轮换并审计云日志 | 同上（官方确认 40 字符） |
 | SECRETS_GITHUB_TOKEN | 仓库/组织读写凭据 | `ghp_`+36 位、`github_pat_`+22_59 | `${VAR}`、注释、`ghp_SHORT` 过短 | 撤销重建，最小权限 | GitHub credential types（官方前缀表） |
 | SECRETS_GITLAB_PAT | 仓库/registry 访问 | `glpat-`+20 位 | `${VAR}`、注释、前缀后不足 20 位 | 撤销重建 | GitLab token overview（官方前缀表） |
@@ -38,4 +38,4 @@
 2. **私钥只报头部**：正文行不产生发现、不进入任何输出；
 3. **防灾难性正则**：长输入（~560KB、50 个真 token）检测 <5s；
 4. **已知误报边界**：每条规则的负样本即边界清单；当前语料负样本误报率 0%；
-5. **已知局限（v0.1）**：AWS 仅覆盖 AKIA 前缀（ASIA/ASIA 变体未收录）；GitHub Actions 临时 token（v1.+40hex）未收录；connection string 凭据中含 `@` 的 URL 会漏检。均已列入 docs/known-limitations.md 候选（阶段 09/10 汇总）。
+5. **v0.1 局限的处置（v0.2，RM-1..RM-3，见 docs/roadmap-v0.2.md）**：ASIA 前缀已收录（RM-2）；GitHub Actions 临时 token 经实证**本就被 `ghp_` 系规则覆盖**（`ghs_`/`ghu_`+36 位字母数字，RM-1 为前提勘误并补回归样本）；连接串 `user:pass@host` 含 `@` 密码经实证本就完整匹配，真实缺口是 `user@host` 无密码形态，已收录（RM-3）。

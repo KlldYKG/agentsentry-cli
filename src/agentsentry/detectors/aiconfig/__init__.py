@@ -14,14 +14,22 @@ mcpServers-JSON rules parse the file first: unparseable JSON produces no
 finding (corpus edge case: malformed config must not yield fabricated
 findings; parse errors belong to user tooling, not security verdicts).
 
+v0.2 revisions (docs/roadmap-v0.2.md): RM-4 — Codex table-bound keys
+(network_access, writable_roots) are judged structurally via stdlib tomllib
+with a conservative line-level fallback on parse failure; RM-5 — cross-line
+structure patterns (multi-line JSON arrays) are matched against the full
+text with offset→(line, column) mapping.
+
 All findings carry evidence=<redacted> by model default; matched values are
 never copied into messages or warnings.
 """
 
 from __future__ import annotations
 
+import bisect
 import json
 import re
+import tomllib
 from pathlib import Path, PurePosixPath
 
 from agentsentry.engine.registry import DetectorSpec
@@ -179,6 +187,39 @@ _URL_HTTP_TOML = re.compile(r"\burl\s*=\s*\"(http://[^\"\s]+)\"")
 _URL_REMOTE_JSON = re.compile(
     r"\"url\"\s*:\s*\"https?://(?!localhost|127\.0\.0\.1|\[::1|0\.0\.0\.0)[^\"\s]+\""
 )
+
+
+# RM-5 (docs/roadmap-v0.2.md): structure rules whose pattern can span
+# multiple lines (multi-line JSON arrays) must be matched against the full
+# text, not line-by-line; offsets are mapped back to (line, column) so that
+# minified single-line JSON keeps member-precise positions and pretty-printed
+# multi-line arrays are no longer missed.
+def _offset_to_line_col(text: str, offset: int) -> tuple[int, int]:
+    starts = [0]
+    for idx, ch in enumerate(text):
+        if ch == "\n":
+            starts.append(idx + 1)
+    row = bisect.bisect_right(starts, offset) - 1
+    return row + 1, offset - starts[row] + 1
+
+
+def _fulltext_based(rule_id, category, tool, severity, message, remediation,
+                    scope_fn, regex, require_fn=None):
+    """Full-text scanner for cross-line structure patterns (position-mapped)."""
+    compiled = re.compile(regex)
+
+    def detect(ctx: FileContext):
+        if not scope_fn(ctx.rel_path):
+            return []
+        if require_fn is not None and not require_fn(ctx):
+            return []
+        return [
+            _finding(rule_id, category, tool, severity, message, remediation,
+                     ctx, *_offset_to_line_col(ctx.text, match.start()))
+            for match in compiled.finditer(ctx.text)
+        ]
+
+    return detect
 
 
 # ------------------------------------------------------- Claude Code rules
@@ -351,6 +392,74 @@ _CLAUDE_RULES.append(_spec(
 
 # ------------------------------------------------------------- Codex rules
 
+# RM-4 (docs/roadmap-v0.2.md): keys that are semantically bound to the
+# [sandbox_workspace_write] table (network_access, writable_roots) are judged
+# structurally via the stdlib tomllib parser when the file parses; a failed
+# parse falls back to the line-level scan (conservative: prefer over-reporting
+# to missing). Keys whose semantics are not table-bound keep line-level
+# matching (documented in docs/rules/ai-configs.md).
+
+def _section_key_pos(text: str, section: str | None, key_line_re: str):
+    """Locate (line, col) of the first key match inside the given TOML table.
+
+    ``section=None`` means the top-level region (before the first table
+    header). Returns None when not found.
+    """
+    key_compiled = re.compile(key_line_re)
+    header_re = re.compile(r"\s*\[([^\]]+)\]")
+    lines = text.splitlines()
+    in_section = section is None
+    for idx, line in enumerate(lines):
+        header = header_re.match(line)
+        if header:
+            in_section = header.group(1).strip() == section
+            continue
+        if in_section:
+            match = key_compiled.search(line)
+            if match:
+                return idx + 1, match.start() + 1
+    return None
+
+
+def _codex_structural(section, semantic_fn, key_line_re, message, remediation,
+                      rule_id, severity, base_detect):
+    """Structural judge with conservative line-level fallback.
+
+    Parse OK  -> flag only when semantic_fn(data) holds for the exact table
+                 (fixes false positives from the same key in unrelated tables);
+                 the finding position points at the key inside that table.
+    Parse fail -> run base_detect (line-level), preserving the
+                 prefer-over-reporting discipline.
+    """
+    def detect(ctx: FileContext):
+        if not _codex_toml_scope(ctx.rel_path):
+            return []
+        try:
+            data = tomllib.loads(ctx.text)
+        except tomllib.TOMLDecodeError:
+            return base_detect(ctx)
+        if not semantic_fn(data):
+            return []
+        pos = _section_key_pos(ctx.text, section, key_line_re)
+        line, col = pos if pos is not None else (1, 1)
+        return [_finding(rule_id, "ai_config", "codex", severity, message,
+                         remediation, ctx, line, col)]
+
+    return detect
+
+
+def _network_access_semantics(data) -> bool:
+    return data.get("sandbox_workspace_write", {}).get("network_access") is True
+
+
+def _writable_roots_semantics(data) -> bool:
+    # Exact-match discipline inherited from the v0.1.0 line-level regex:
+    # only the literal filesystem root "/" or home "~" is flagged; official
+    # example paths like "~/development" must not trigger.
+    roots = data.get("sandbox_workspace_write", {}).get("writable_roots") or []
+    return any(item in ("/", "~") for item in roots if isinstance(item, str))
+
+
 _CODEX_RULES = [
     _spec(
         "CODEX_BYPASS_APPROVALS_SANDBOX", "ai_config", "codex", "critical", "VERIFIED",
@@ -394,22 +503,36 @@ _CODEX_RULES = [
     ),
     _spec(
         "CODEX_NETWORK_ACCESS_OPEN", "ai_config", "codex", "high", "VERIFIED",
-        _line_based(
-            "CODEX_NETWORK_ACCESS_OPEN", "ai_config", "codex", "high",
+        _codex_structural(
+            "sandbox_workspace_write", _network_access_semantics,
+            r"\bnetwork_access\s*=\s*true\b",
             "[sandbox_workspace_write] 放开出站网络（network_access = true）",
             "保持默认关闭；确需网络时按域名白名单最小化",
-            _codex_toml_scope,
-            re.compile(r"\bnetwork_access\s*=\s*true\b"),
+            "CODEX_NETWORK_ACCESS_OPEN", "high",
+            _line_based(
+                "CODEX_NETWORK_ACCESS_OPEN", "ai_config", "codex", "high",
+                "[sandbox_workspace_write] 放开出站网络（network_access = true）",
+                "保持默认关闭；确需网络时按域名白名单最小化",
+                _codex_toml_scope,
+                re.compile(r"\bnetwork_access\s*=\s*true\b"),
+            ),
         ),
     ),
     _spec(
         "CODEX_BROAD_WRITABLE_ROOTS", "ai_config", "codex", "medium", "CONSERVATIVE_ASSUMPTION",
-        _line_based(
-            "CODEX_BROAD_WRITABLE_ROOTS", "ai_config", "codex", "medium",
+        _codex_structural(
+            "sandbox_workspace_write", _writable_roots_semantics,
+            r"\bwritable_roots\s*=",
             "writable_roots 含家目录或文件系统根（过宽可写范围）",
             "收窄到具体项目目录（官方示例：~/development）",
-            _codex_toml_scope,
-            re.compile(r"\bwritable_roots\s*=\s*\[[^\]]*\"(?:/|~)\""),
+            "CODEX_BROAD_WRITABLE_ROOTS", "medium",
+            _line_based(
+                "CODEX_BROAD_WRITABLE_ROOTS", "ai_config", "codex", "medium",
+                "writable_roots 含家目录或文件系统根（过宽可写范围）",
+                "收窄到具体项目目录（官方示例：~/development）",
+                _codex_toml_scope,
+                re.compile(r"\bwritable_roots\s*=\s*\[[^\]]*\"(?:/|~)\""),
+            ),
         ),
     ),
     _spec(
@@ -590,7 +713,7 @@ _MCP_RULES = [
               require_fn=lambda ctx: _parse_json_or_none(ctx) is not None,
           )),
     _spec("MCP_FS_ROOT_OVERBROAD", "ai_config", "mcp", "medium", "CONSERVATIVE_ASSUMPTION",
-          _line_based(
+          _fulltext_based(
               "MCP_FS_ROOT_OVERBROAD", "ai_config", "mcp", "medium",
               "args 将文件系统根/家目录整体授予（过宽访问范围）",
               "收窄到显式项目子目录",
@@ -619,6 +742,15 @@ def register_all(registry) -> None:
     """Register all AI-config rules (stage 05)."""
     for spec in _ALL_RULES:
         registry.register(spec)
+
+
+# RM-4/RM-5 (docs/roadmap-v0.2.md) revised rules: evidence chain re-verified
+# 2026-12-14, rule version bumped to "3".
+RULES_REVISED_2026_12_14 = frozenset({
+    "CODEX_NETWORK_ACCESS_OPEN",
+    "CODEX_BROAD_WRITABLE_ROOTS",
+    "MCP_FS_ROOT_OVERBROAD",
+})
 
 
 def evidence_table() -> list[dict]:
@@ -658,9 +790,9 @@ def evidence_table() -> list[dict]:
         {
             "rule_id": rule_id,
             "source_url": url,
-            "verified_at": "2026-12-09",
+            "verified_at": "2026-12-14" if rule_id in RULES_REVISED_2026_12_14 else "2026-12-09",
             "verification_status": statuses.get(rule_id, "UNKNOWN"),
-            "version": RULE_VERSION,
+            "version": "3" if rule_id in RULES_REVISED_2026_12_14 else RULE_VERSION,
         }
         for rule_id, url in refs.items()
     ]

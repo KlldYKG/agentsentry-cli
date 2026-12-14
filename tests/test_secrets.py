@@ -161,14 +161,61 @@ class TestGuarantees:
         assert elapsed < 5.0, f"regex on long input took {elapsed:.2f}s — possible catastrophic backtracking"
 
     def test_evidence_table_covers_all_rules(self):
-        from agentsentry.detectors.secrets import evidence_table
+        from agentsentry.detectors.secrets import RULES_REVISED_2026_12_14, evidence_table
 
         rows = {r["rule_id"]: r for r in evidence_table()}
         secret_ids = {rid for rid in SPECS if rid.startswith("SECRETS_")}
         assert set(rows) == secret_ids  # 阶段 05 起注册表另含 AI 规则，不属于本表
         for rid, row in rows.items():
-            assert row["verified_at"] == "2026-12-09"
             assert row["source_url"]
+            if rid in RULES_REVISED_2026_12_14:
+                assert row["verified_at"] == "2026-12-14"
+                assert row["version"] == "2"
+            else:
+                assert row["verified_at"] == "2026-12-09"
+                assert row["version"] == "1"
+
+
+class TestRoadmapV02:
+    """RM-1..RM-3 regression tests (docs/roadmap-v0.2.md)."""
+
+    def test_rm1_ghs_ghu_covered_by_existing_rule(self):
+        # RM-1 前提勘误：现有 SECRETS_GITHUB_TOKEN 规则已覆盖 ghs_/ghu_/gho_
+        # （36 位字母数字）；样本把覆盖固化为回归防线。
+        body = "0123456789abcdefghijklmnopqrstuvwxyz"  # exactly 36 alnum
+        for prefix in ("ghs_", "ghu_", "gho_", "ghp_"):
+            findings = _run("SECRETS_GITHUB_TOKEN", "github.env", f"ACTIONS_TOKEN={prefix}{body}\n")
+            assert len(findings) == 1, prefix
+            assert findings[0].line == 1
+
+    def test_rm1_short_ghs_not_flagged(self):
+        assert _run("SECRETS_GITHUB_TOKEN", "github.env", "GITHUB_TOKEN=ghs_SHORT\n") == []
+
+    def test_rm2_asia_prefix(self):
+        findings = _run("SECRETS_AWS_ACCESS_KEY_ID", "aws.env",
+                        "AWS_ACCESS_KEY_ID=ASIAIOSFODNN7EXAMPLE\n")
+        assert len(findings) == 1
+        assert findings[0].column == 19  # value starts after "AWS_ACCESS_KEY_ID=" (18 chars)
+        # AKIA 判定不变（无回归）
+        assert len(_run("SECRETS_AWS_ACCESS_KEY_ID", "aws.env",
+                        "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n")) == 1
+        # 长度错误不触发
+        assert _run("SECRETS_AWS_ACCESS_KEY_ID", "aws.env",
+                    "AWS_ACCESS_KEY_ID=ASIAIOSFODNN7EXAMPL\n") == []
+
+    def test_rm3_username_only_uris(self):
+        for rule, line in (
+            ("SECRETS_POSTGRES_URI", "DATABASE_URL=postgres://dbadmin@db.internal.example:5432/appdb"),
+            ("SECRETS_MYSQL_URI", "MYSQL_URI=mysql://dbadmin@10.0.0.5:3306/appdb"),
+            ("SECRETS_MONGODB_SRV_URI", "MONGODB_URI=mongodb+srv://dbuser@cluster0.example.mongodb.net/appdb"),
+        ):
+            assert len(_run(rule, "db.env", line + "\n")) == 1, rule
+        # user:pass@host 形态不变（含 @ 的密码本就完整匹配——RM-3 前提勘误）
+        assert len(_run("SECRETS_POSTGRES_URI", "db.env",
+                        "DATABASE_URL=postgres://user:p@ss@host/db\n")) == 1
+        # 无凭据连接串不触发
+        assert _run("SECRETS_POSTGRES_URI", "db.env",
+                    "DATABASE_URL=postgres://db.internal.example:5432/appdb\n") == []
 
 
 def json_of_warnings(warnings):

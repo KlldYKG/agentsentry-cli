@@ -190,10 +190,10 @@ boundary cases):
 
 | Metric                               | Redline | v0.1.0 measured                    |
 | ------------------------------------ | ------- | ---------------------------------- |
-| Secret detection (required findings) | ≥ 90%   | **100%** (25/25)                   |
+| Secret detection (required findings) | ≥ 90%   | **100%** (31/31)                   |
 | Negative-sample false-positive rate  | ≤ 5%    | **0%** (0/25 cases)                |
-| AI-config planted findings           | 100%    | **100%** (28/28)                   |
-| Full-corpus negatives                | —       | **0 false positives** (0/54 cases) |
+| AI-config planted findings           | 100%    | **100%** (32/32)                   |
+| Full-corpus negatives                | —       | **0 false positives** (0/59 cases) |
 
 Reproduce locally: `python scripts/corpus_metrics.py --scan-result <json> --enforce`.  
 These numbers describe the **public synthetic corpus only** and are not a  

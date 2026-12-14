@@ -1,0 +1,6 @@
+case_id: mcp_MCP_FS_ROOT_OVERBROAD_pos_multiline
+kind: positive
+description: 多行 args 数组含文件系统根——RM-5 跨行匹配修复此前漏检
+required:
+- rule_id: MCP_FS_ROOT_OVERBROAD
+  path: mcp.json

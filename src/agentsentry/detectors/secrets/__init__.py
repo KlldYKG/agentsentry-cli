@@ -51,7 +51,7 @@ _KNOWN_PREFIXES = (
     "sk-", "sk_", "sk-or", "pk_live", "pk_test", "rk_live", "rk_test",
     "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_",
     "glpat-", "glrt-", "xoxb-", "xoxp-", "xoxa-", "xapp-",
-    "hf_", "AIza", "npm_", "pypi-", "SG.", "AKIA", "eyJ",
+    "hf_", "AIza", "npm_", "pypi-", "SG.", "AKIA", "ASIA", "eyJ",
     "mongodb://", "mongodb+srv://", "postgres://", "postgresql://", "mysql://",
 )
 _PLACEHOLDER_WORDS = ("example", "sample", "placeholder", "changeme", "todo", "xxxx", "your")
@@ -120,11 +120,12 @@ REMEDIATION_GENERIC = "撤销并轮换该凭据，改用环境变量注入或密
 
 _SECRET_RULES = [
     # AWS (official: docs.aws.amazon.com IAM UserGuide / S3 MakingRequests —
-    # access key ID 20 chars (AKIA...), secret access key 40 chars)
+    # access key ID 20 chars, AKIA... (long-term) or ASIA... (temporary
+    # credentials via STS); secret access key 40 chars)
     _simple_rule(
         "SECRETS_AWS_ACCESS_KEY_ID", "high",
-        r"\bAKIA[0-9A-Z]{16}\b",
-        "检测到疑似 AWS 访问密钥 ID",
+        r"\bA(?:KIA|SIA)[0-9A-Z]{16}\b",
+        "检测到疑似 AWS 访问密钥 ID（长期 AKIA 或临时 ASIA 前缀）",
         REMEDIATION_GENERIC,
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
     ),
@@ -249,26 +250,28 @@ _SECRET_RULES = [
         REMEDIATION_GENERIC,
         "https://pypi.org/help/#apitoken",
     ),
-    # MongoDB (official: mongodb docs — connection string with credentials)
+    # MongoDB (official: mongodb docs — connection string with credentials;
+    # user:pass@host and user@host (no password) forms both reported)
     _simple_rule(
         "SECRETS_MONGODB_SRV_URI", "critical",
-        r"\bmongodb(?:\+srv)?://[^\s:@/]+:[^\s@]+@[^\s\"']+",
+        r"\bmongodb(?:\+srv)?://(?:[^\s:@/]+:[^\s@]+|[^\s:@/]+)@[^\s\"']+",
         "检测到内嵌凭据的 MongoDB 连接串",
         REMEDIATION_GENERIC,
         "https://www.mongodb.com/docs/manual/reference/connection-string/",
     ),
-    # PostgreSQL (official: postgresql.org libpq — connection URI)
+    # PostgreSQL (official: postgresql.org libpq — connection URI,
+    # postgresql://user[:password]@host)
     _simple_rule(
         "SECRETS_POSTGRES_URI", "critical",
-        r"\bpostgres(?:ql)?://[^\s:@/]+:[^\s@]+@[^\s\"']+",
+        r"\bpostgres(?:ql)?://(?:[^\s:@/]+:[^\s@]+|[^\s:@/]+)@[^\s\"']+",
         "检测到内嵌凭据的 PostgreSQL 连接串",
         REMEDIATION_GENERIC,
         "https://www.postgresql.org/docs/current/libpq-connect.html",
     ),
-    # MySQL (official: dev.mysql.com — URI format)
+    # MySQL (official: dev.mysql.com — URI format, mysql://user[:password]@host)
     _simple_rule(
         "SECRETS_MYSQL_URI", "critical",
-        r"\bmysql://[^\s:@/]+:[^\s@]+@[^\s\"']+",
+        r"\bmysql://(?:[^\s:@/]+:[^\s@]+|[^\s:@/]+)@[^\s\"']+",
         "检测到内嵌凭据的 MySQL 连接串",
         REMEDIATION_GENERIC,
         "https://dev.mysql.com/doc/refman/8.0/en/connecting-using-uris.html",
@@ -325,11 +328,30 @@ def register_all(registry) -> None:
     registry.register(entropy_fallback_spec())
 
 
+# Rules whose logic changed after 0.1.0 (RM-2/RM-3 in docs/roadmap-v0.2.md):
+# evidence chain re-verified 2026-12-14, rule version bumped to "2".
+RULES_REVISED_2026_12_14 = frozenset({
+    "SECRETS_AWS_ACCESS_KEY_ID",   # RM-2: ASIA (temporary credentials)
+    "SECRETS_MONGODB_SRV_URI",     # RM-3: user@host (no password) form
+    "SECRETS_POSTGRES_URI",        # RM-3
+    "SECRETS_MYSQL_URI",           # RM-3
+})
+
+
 def evidence_table() -> list[dict]:
-    """Machine-readable evidence chain (rule_id -> official reference)."""
+    """Machine-readable evidence chain (rule_id -> official reference).
+
+    Rules in ``RULES_REVISED_2026_12_14`` carry version "2" with the
+    re-verification date; all others stay at the 0.1.0 evidence chain
+    (version "1", verified 2026-12-09).
+    """
     rows = [
-        {"rule_id": spec.rule_id, "source_url": ref, "verified_at": "2026-12-09",
-         "version": RULE_VERSION}
+        {
+            "rule_id": spec.rule_id,
+            "source_url": ref,
+            "verified_at": "2026-12-14" if spec.rule_id in RULES_REVISED_2026_12_14 else "2026-12-09",
+            "version": "2" if spec.rule_id in RULES_REVISED_2026_12_14 else RULE_VERSION,
+        }
         for spec, ref in _SECRET_RULES
     ]
     rows.append({

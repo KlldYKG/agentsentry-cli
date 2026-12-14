@@ -1,0 +1,4 @@
+case_id: mcp_MCP_FS_ROOT_OVERBROAD_neg_multilinesafe
+kind: negative
+description: 多行 args 数组为具体子目录——不触发
+target_rule_id: MCP_FS_ROOT_OVERBROAD

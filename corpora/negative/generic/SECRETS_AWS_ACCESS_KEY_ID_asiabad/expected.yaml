@@ -1,0 +1,4 @@
+case_id: generic_SECRETS_AWS_ACCESS_KEY_ID_neg_asiabad
+kind: negative
+description: ASIA 长度错误（19 位）与环境变量引用不触发
+target_rule_id: SECRETS_AWS_ACCESS_KEY_ID

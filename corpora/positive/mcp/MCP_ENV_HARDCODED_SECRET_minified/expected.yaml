@@ -1,0 +1,6 @@
+case_id: mcp_MCP_ENV_HARDCODED_SECRET_pos_minified
+kind: positive
+description: 压缩单行 JSON 双凭据——RM-5 定位断言（成员级列号，测试背书）
+required:
+- rule_id: MCP_ENV_HARDCODED_SECRET
+  path: mcp.json

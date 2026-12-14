@@ -4,6 +4,41 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [SemVer](https://semver.org/).
 
+## [Unreleased] — v0.2 roadmap (RM-1..RM-5, implemented 2026-12-14)
+
+Per-rule improvements from `docs/roadmap-v0.2.md`; corpus grown to
+122 cases (63 positive / 59 negative); all redlines re-verified
+(secret 31/31 = 100%, AI-config 32/32 = 100%, 0 false positives).
+
+### Added
+
+- **RM-2** — AWS access key IDs starting with `ASIA` (STS temporary
+  credentials) are now detected; the `AKIA` form is unchanged;
+- **RM-3** — connection-string rules (mongodb / postgres / mysql) now detect
+  the `user@host` form (username without password). Note: `user:pass@host`
+  with `@` inside the password was already fully matched — the v0.1.0
+  limitation entry was based on an incorrect premise (empirically corrected);
+- **RM-5** — `MCP_FS_ROOT_OVERBROAD` now matches multi-line `args` arrays
+  (previously missed); findings carry precise (line, column) positions via
+  offset mapping; single-line (minified) JSON column positions asserted by
+  tests;
+
+### Fixed
+
+- **RM-4** — Codex TOML rules `CODEX_NETWORK_ACCESS_OPEN` /
+  `CODEX_BROAD_WRITABLE_ROOTS` are now judged structurally via the stdlib
+  `tomllib` parser, restricted to the `[sandbox_workspace_write]` table
+  (same key names in unrelated tables no longer produce false positives);
+  unparseable TOML falls back to line-level matching (conservative direction
+  preserved). Malformed multi-line `writable_roots` arrays are now detected;
+
+### Verified
+
+- **RM-1** — premise correction: GitHub Actions / server tokens (`ghs_`,
+  `ghu_`) were already covered by `SECRETS_GITHUB_TOKEN`
+  (`gh[pousr]_` + 36 alphanumeric). The v0.1.0 limitation entry was
+  incorrect; regression corpus samples added to lock the coverage in.
+
 ## [0.1.0] — 2026-12-10
 
 First release candidate. Fully local, offline AI coding-tool configuration

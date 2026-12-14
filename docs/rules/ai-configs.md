@@ -31,7 +31,7 @@
 | CODEX_BYPASS_APPROVALS_SANDBOX (critical) | `--dangerously-bypass-approvals-and-sandbox` / `--yolo` | 移除 flag，用 workspace-write |
 | CODEX_APPROVAL_POLICY_NEVER (high) | `approval_policy = "never"` | 改 on-request |
 | CODEX_SANDBOX_FULL_ACCESS (critical) | `sandbox_mode = "danger-full-access"` | 改 read-only / workspace-write |
-| CODEX_NETWORK_ACCESS_OPEN (high) | `[sandbox_workspace_write] network_access = true` | 默认关闭 + 域名白名单 |
+| CODEX_NETWORK_ACCESS_OPEN (high) | `[sandbox_workspace_write] network_access = true`（v0.2 RM-4：仅该表段触发，其他表段同名键不误报；畸形 TOML 回退行级） | 默认关闭 + 域名白名单 |
 | CODEX_BROAD_WRITABLE_ROOTS (medium) | `writable_roots` 含 `~` / `/` | 收窄到项目目录 |
 | CODEX_AUTO_APPROVAL_REVIEWER (low) | `approvals_reviewer = "auto_review"` | 按需关闭 |
 | CODEX_MCP_PLAINTEXT_URL (low) | `[mcp_servers.*]` url 为 http:// | 改 https |
@@ -56,7 +56,7 @@
 | MCP_PLAINTEXT_URL (medium) | url 为 http:// | 改 https |
 | MCP_UNTRUSTED_REMOTE_HOST (info) | 非本地端点 | 核实来源（规范：工具描述不可信） |
 | MCP_COMMAND_UNVERIFIED_SOURCE (low) | command 为 npx/uvx/pnpm dlx/bunx | 本地固定路径或锁版本 |
-| MCP_FS_ROOT_OVERBROAD (medium) | args 含 `"/"` 或 `"~"` 整体授予 | 收窄到项目子目录 |
+| MCP_FS_ROOT_OVERBROAD (medium) | args 含 `"/"` 或 `"~"` 整体授予（v0.2 RM-5：支持多行数组形态） | 收窄到项目子目录 |
 | MCP_FILE_WITH_SECRETS_COMMITTED (medium) | 含凭据且未 gitignore | gitignore + 插值 |
 | MCP_ENVFILE_REFERENCE (info) | envFile 指向 .env | 确认该文件不入库 |
 

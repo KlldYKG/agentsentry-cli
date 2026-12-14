@@ -1,0 +1,6 @@
+case_id: codex_CODEX_NETWORK_ACCESS_OPEN_pos_fallback
+kind: positive
+description: 畸形 TOML（表头未闭合）——RM-4 回退行级匹配仍命中（保守方向）
+required:
+- rule_id: CODEX_NETWORK_ACCESS_OPEN
+  path: .codex/config.toml

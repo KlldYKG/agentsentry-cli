@@ -1,0 +1,4 @@
+case_id: codex_CODEX_NETWORK_ACCESS_OPEN_neg_othertable
+kind: negative
+description: network_access = true 出现在无关表段——RM-4 结构化判定消除该误报
+target_rule_id: CODEX_NETWORK_ACCESS_OPEN
