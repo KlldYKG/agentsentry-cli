@@ -51,3 +51,20 @@
   单独执行并经所有者确认；
 - 语料指标口径仍是公开合成语料，不外推真实仓库；
 - P3 项（RM-6..RM-9）按路线图维持现状，未实施。
+
+---
+
+## 6. 发布执行记录（2026-12-16，所有者逐字触发"确认公开发布"）
+
+| 步骤 | 结果 |
+|---|---|
+| 版本定稿 | pyproject 0.2.0 + CHANGELOG 日期化（`fac1b78`），三门禁复验（233 passed / ruff 零违规 / dogfood 0 findings）；本地 build 因环境无 setuptools+pip 联网受阻跳过——权威门禁在 CI（release 工作流自身 build + twine check） |
+| tag v0.2.0 | `fac1b78` annotated tag 推送；CI 五项 check 全绿 |
+| GitHub Release v0.2.0 | 所有者网页发布（Release #4 success，17s）；whl 46683 B + sdist 66059 B 由 github-actions[bot] 附着 |
+| PyPI 上传 | 所有者手动 Run workflow（publish_pypi=true，Release #5 success，33s）；PyPI 出现 0.2.0（2026-12-16T11:20:07Z），Owner=KlldYKG |
+| **ISSUE-R01（发布后验证发现）** | 全新 venv 安装 0.2.0 后 `--version` 自报 **0.1.0**——`__init__.py __version__` 与 `scanner.py engine_version` 两处硬编码串未随版本更新；检测行为不受影响。根因=门禁缺"CLI 实际输出 vs 安装元数据"断言。修复：`agentsentry._version` 单一来源模块（读安装元数据）+ 三处回归测试钉死（commit `3bc14d0`，235 passed） |
+| v0.2.1 补丁发布 | 版本定稿（`3bc14d0`）+ tag v0.2.1 → Release #6 success（26s，制品附着）→ Release #7 success（33s，publish_pypi）→ PyPI 出现 0.2.1（2026-12-16T11:49:38Z） |
+| 发布后验证（0.2.1） | 全新 venv：`--version` = **0.2.1** ✓（元数据一致）；demo 扫描 exit 1 / 20 findings（README 口径一致）；JSON `engine_version: 0.2.1` ✓；explain 修订规则（AWS/MCP_FS_ROOT）显示 verified at 2026-12-14 ✓ |
+| 0.2.0 yank | 所有者决定 yank（发布 0.2.1 后执行；pip 默认解析→0.2.1，`==0.2.0` 仍可显式安装，可逆） |
+
+**教训（ISSUE-R01）**：版本号出现在三处（pyproject、`__version__`、`engine_version`），阶段 09 的"版本号统一"只对齐了前两者与文档，未把"运行时自报 vs 安装元数据"设为断言；v0.1.0 发布验证恰好通过是因为当时硬编码值本来就正确——**验证通过≠门禁存在**。修复后由 `_version.py` 单一来源 + 回归测试兜底。
