@@ -171,7 +171,7 @@ max_file_bytes = 1048576
 ### GitHub Action
 
 ```yaml
-- uses: KlldYKG/agentsentry-cli@v0.1.0
+- uses: KlldYKG/agentsentry-cli@v0.2.1
   with:
     path: .
     fail-on: high        # ⚠️ never use `none` here — see note above
@@ -188,10 +188,10 @@ Detection quality is published, per-rule and reproducible on the public
 synthetic corpus (`corpora/`, 53 rules × ≥1 positive + ≥1 negative, plus  
 boundary cases):
 
-| Metric                               | Redline | v0.1.0 measured                    |
+| Metric                               | Redline | v0.2.1 measured                    |
 | ------------------------------------ | ------- | ---------------------------------- |
 | Secret detection (required findings) | ≥ 90%   | **100%** (31/31)                   |
-| Negative-sample false-positive rate  | ≤ 5%    | **0%** (0/25 cases)                |
+| Negative-sample false-positive rate  | ≤ 5%    | **0%** (0/27 cases)                |
 | AI-config planted findings           | 100%    | **100%** (32/32)                   |
 | Full-corpus negatives                | —       | **0 false positives** (0/59 cases) |
 
@@ -224,7 +224,7 @@ platform notes — stated as-is, nothing hidden.
 
 ```bash
 pip install -e ".[dev]"
-pytest          # 226 tests, offline enforced
+pytest          # 235 tests, offline enforced
 ruff check .    # lint (also enforced by pytest via repo-hygiene tests)
 ```
 

@@ -158,7 +158,7 @@ max_file_bytes = 1048576
 ### GitHub Action
 
 ```yaml
-- uses: KlldYKG/agentsentry-cli@v0.1.0
+- uses: KlldYKG/agentsentry-cli@v0.2.1
   with:
     path: .
     fail-on: high        # ⚠️ 此处绝不要用 `none`——见上文警示
@@ -173,10 +173,10 @@ max_file_bytes = 1048576
 检测质量按规则公开，可在公开合成语料（`corpora/`，53 条规则 × 各 ≥1 正 +
 ≥1 负样本，另含边界案例）上复现：
 
-| 指标 | 红线 | v0.1.0 实测 |
+| 指标 | 红线 | v0.2.1 实测 |
 |---|---|---|
 | 密钥检出率（required） | ≥ 90% | **100%**（31/31） |
-| 负样本误报率 | ≤ 5% | **0%**（0/25 案例） |
+| 负样本误报率 | ≤ 5% | **0%**（0/27 案例） |
 | AI 配置预埋问题检出 | 100% | **100%**（32/32） |
 | 全语料负样本 | — | **0 误报**（0/59 案例） |
 
@@ -203,7 +203,7 @@ push 时以 `--enforce` 强制执行两条红线。
 
 ```bash
 pip install -e ".[dev]"
-pytest          # 226 个测试，强制离线
+pytest          # 235 个测试，强制离线
 ruff check .    # lint（pytest 内的仓库卫生测试同样强制）
 ```
 
