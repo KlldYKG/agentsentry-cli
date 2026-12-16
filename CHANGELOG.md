@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [SemVer](https://semver.org/).
 
-## [Unreleased] — v0.2 roadmap (RM-1..RM-5, implemented 2026-12-14)
+## [0.2.0] — 2026-12-16
 
 Per-rule improvements from `docs/roadmap-v0.2.md`; corpus grown to
 122 cases (63 positive / 59 negative); all redlines re-verified
