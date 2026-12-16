@@ -53,6 +53,23 @@ class TestHelp:
         assert excinfo.value.code == 0
         assert "agentsentry-cli" in capsys.readouterr().out
 
+    def test_version_matches_installed_metadata(self, capsys):
+        # ISSUE-R01 regression: the v0.2.0 wheel self-reported 0.1.0 because
+        # the version string was hardcoded. --version, agentsentry.__version__
+        # and the scan-result engine_version must all equal the installed
+        # distribution metadata.
+        from importlib.metadata import version as dist_version
+
+        import agentsentry
+        from agentsentry._version import get_version
+
+        expected = dist_version("agentsentry-cli")
+        assert agentsentry.__version__ == expected
+        assert get_version() == expected
+        with pytest.raises(SystemExit):
+            main(["--version"])
+        assert capsys.readouterr().out.strip() == f"agentsentry-cli {expected}"
+
 
 class TestScanContract:
     def test_scan_nonexistent_dir_exits_2(self, capsys, tmp_path):

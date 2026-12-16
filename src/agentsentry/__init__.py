@@ -4,6 +4,7 @@ Import package name is ``agentsentry`` (Q5 decision); the CLI command is
 ``agentsentry-cli`` (Q2 decision). Report-only: never modifies scanned projects.
 """
 
+from agentsentry._version import get_version as _get_version
 from agentsentry.models import (
     REDACTED,
     SCHEMA_VERSION,
@@ -27,7 +28,7 @@ __all__ = [
     "RuleMetadata",
     "ScanResult",
 ]
-__version__ = "0.1.0"
+__version__ = _get_version()
 
 # Populate the default registry: secret detectors (stage 04) + AI-config
 # detectors (stage 05).

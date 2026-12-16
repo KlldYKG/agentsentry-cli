@@ -62,6 +62,14 @@ def make_registry():
 
 
 class TestTraversal:
+    def test_engine_version_matches_installed_metadata(self, tmp_path, make_registry):
+        # ISSUE-R01 regression: engine_version must come from the installed
+        # distribution metadata, not a hardcoded string.
+        from importlib.metadata import version as dist_version
+
+        result = scan(tmp_path, make_registry())
+        assert result.metrics["engine_version"] == dist_version("agentsentry-cli")
+
     def test_empty_dir(self, tmp_path, make_registry):
         result = scan(tmp_path, make_registry())
         assert result.scanned_files == 0

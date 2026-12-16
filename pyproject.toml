@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentsentry-cli"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local security auditor for AI coding tool configs (Claude Code, Codex, Cursor, MCP) and suspected secrets. Offline, report-only."
 readme = "README.md"
 requires-python = ">=3.11"

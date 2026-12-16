@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from agentsentry._version import get_version
 from agentsentry.cli_defaults import DEFAULT_MAX_FILE_BYTES
 from agentsentry.engine.traversal import WalkResult, iter_files
 from agentsentry.models import Finding, ScanResult
@@ -138,7 +139,7 @@ def scan(
         "symlink_skipped": walk.skipped.get("symlink_file", 0) + walk.skipped.get("symlink_dir", 0),
         "suppressed_by_ignore_rules": suppressed_by_ignore_rules,
         "detectors_run": len(detectors),
-        "engine_version": "0.1.0",
+        "engine_version": get_version(),
     }
     return ScanResult(
         findings=tuple(kept),
